@@ -61,8 +61,20 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
   - 新用户注册自动创建 `profiles` 与 `user_settings`
   - 全部 RLS 策略
   - 私有附件桶 `attachments` 及访问策略
+- `supabase/migrations/0002_rls_grants.sql`
+  - 为 `authenticated` 角色授予 public 表 DML 与序列权限，并设置后续表默认授权
+  - 说明：RLS 负责行级归属过滤，角色表级 GRANT 是放行前置；`anon` 不授予私人表 DML
 
 > 表结构只通过迁移文件版本化管理；不在控制台手动补建不可追踪的结构。
+
+### 本地迁移与校验脚本（不进入前端 bundle）
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/db-check.mjs` | 校验 pooler 连通性与数据库版本 |
+| `scripts/apply-migration.mjs <file.sql>` | 应用指定迁移文件 |
+| `scripts/db-inspect.mjs` / `scripts/db-verify.mjs` | 列出表、RLS 开关、策略数量、私有桶 |
+| `scripts/rls-isolation-test.mjs` | 事务内构造 A/B 两账号做跨账号越权隔离测试，结束回滚不留数据 |
 
 ## 3. RLS 与隐私隔离
 
@@ -123,14 +135,34 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
 
 ## 6. 安全测试状态
 
+### 已完成（数据库层 RLS 隔离）
+
+通过 `scripts/rls-isolation-test.mjs` 在事务内构造账号 A/B，播种 A 的目标/技能/任务/档案，切换为 B 的认证身份后逐项校验，**8/8 通过**，结束回滚不污染线上库：
+
+| 测试项 | 预期 | 结果 |
+|---|---|---|
+| B 能读到自己的档案（正向对照） | 可见 | ✅ count=1 |
+| B 读不到 A 的档案 | RLS 拦截 | ✅ count=0 |
+| B 读不到 A 的目标 | RLS 拦截 | ✅ count=0 |
+| B 读不到 A 的技能 | RLS 拦截 | ✅ count=0 |
+| B 读不到 A 的任务 | RLS 拦截 | ✅ count=0 |
+| B 不能把数据写到 A 名下 | 写入策略拒绝 | ✅ 被拒绝 |
+| B 改不了 A 的目标 | 更新策略拦截 | ✅ rows=0 |
+| B 删不掉 A 的目标 | 删除策略拦截 | ✅ rows=0 |
+
+### 仍待真实浏览器会话联调
+
 | 测试项 | 预期 | 当前状态 |
 |---|---|---|
-| 用户 A 不能读取用户 B 的档案 | RLS 拦截 | 待线上联调验证 |
-| 用户 A 不能读取用户 B 的技能 | RLS 拦截 | 待线上联调验证 |
-| 用户 A 不能读取用户 B 的任务 | RLS 拦截 | 待线上联调验证 |
-| 用户 A 不能读取用户 B 的攻略 | RLS 拦截 | 待线上联调验证 |
-| 用户 A 不能访问用户 B 的附件 | 私有桶 + 策略 | 待线上联调验证 |
-| 前端不持有 Service Role Key | 代码审计已确认 | ✅ 代码层面无此引用 |
-| 构建 / 类型检查 | 通过 | ✅ `next build` 通过 |
+| 双账号经 REST/API 互查对方攻略 | RLS 拦截 | 策略已落地，待真实会话联调 |
+| 私有桶附件跨账号访问 | 桶私有 + 对象策略 | 策略已落地，待带签名 URL 联调 |
+| 注册→建档→引导→登录全流程 | 端到端可用 | 代码已就绪，待浏览器实测 |
 
-**阻塞说明**：跨账号越权测试必须在真实 Supabase 项目上执行（注册两个账号、互查对方数据）。当前环境未提供项目 URL 与 anon key，也未安装 Supabase CLI / 本地 Docker，因此无法产出线上安全测试结果。按阶段要求，**在完成真实数据安全测试前，不进入下一阶段（业务页面落地）**。
+### 代码审计与构建
+
+| 测试项 | 预期 | 结果 |
+|---|---|---|
+| 前端不持有 Service Role Key | 代码审计已确认 | ✅ `src/` 内无 service_role/secret 引用 |
+| 构建 / 类型检查 | 通过 | ✅ `next build` 通过（18 页 + 中间件） |
+
+**遗留说明**：数据库层越权隔离已验证通过；端到端双账号 REST 联调与附件签名 URL 访问，需在浏览器真实登录流程中补充。引导落库（会话→答案→档案）目前为顺序写入，未包数据库事务，后续可改为 RPC 事务函数以保证一致性。

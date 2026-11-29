@@ -343,6 +343,7 @@ create trigger on_auth_user_created
 
 -- 通用：为给定表启用 RLS 并生成本人 CRUD 策略
 create or replace function public.apply_owner_rls(tbl text)
+returns void
 language plpgsql
 as $$
 begin
