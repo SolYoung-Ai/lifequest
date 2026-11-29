@@ -1,0 +1,90 @@
+# LIFEQUEST
+
+**Personal Life Operating System** — 帮助用户认识自己、规划人生、发展技能、完成挑战、记录经历并积累人生经验的个人操作系统。
+
+> 当前为 **阶段 1：前端项目骨架与统一设计系统**。本阶段不接入真实后端，预览数据与业务逻辑隔离（见 `src/lib/preview.ts` 顶部说明）。
+
+## 技术栈
+
+- Next.js 15（App Router）+ React 19 + TypeScript（strict）
+- Tailwind CSS 3（设计令牌集中在 `tailwind.config.ts`）
+- Lucide Icons
+- 图表 / 流程 / 富文本等依赖在后续阶段按需引入
+
+## 快速启动
+
+```bash
+# 安装依赖
+npm install
+
+# 本地开发
+npm run dev
+
+# 生产构建
+npm run build
+
+# 运行构建产物
+npm run start
+```
+
+环境变量示例见 `.env.example`；阶段 1 无需任何密钥即可运行。
+
+## 路由清单
+
+| 路由 | 模块 | 说明 |
+|---|---|---|
+| `/` | 落地页 | 产品介绍与入口 |
+| `/login` | 认证 | 登录骨架 |
+| `/register` | 认证 | 注册骨架 |
+| `/onboarding` | 引导 | 自适应人生问答交互骨架 |
+| `/app` | HOME | 人生控制台（角色档案 / 等级经验 / 主线 / 任务 / 技能 / 成就 / 时间线） |
+| `/app/profile` | PROFILE | 个人档案（占位） |
+| `/app/plan` | PLAN | 人生规划（占位） |
+| `/app/skills` | SKILLS | 技能树（占位） |
+| `/app/quests` | QUESTS | 任务系统（占位） |
+| `/app/achievements` | ACHIEVEMENTS | 成就系统（占位） |
+| `/app/guides` | GUIDES | 人生攻略（占位） |
+| `/app/archive` | ARCHIVE | 人生存档（占位） |
+| `/app/insights` | INSIGHTS | 人生洞察（占位） |
+| `/app/settings` | SETTINGS | 系统设置（占位） |
+
+## 设计系统
+
+**气质关键词**：Minimal / Editorial / Premium / Personal / Intelligent。不使用廉价游戏化元素、大面积渐变、发光、玻璃拟态或彩色卡片堆砌。
+
+### 颜色令牌
+
+| 角色 | 名称 | 色值 |
+|---|---|---|
+| 背景 | `background` | `#F7F6F2` 暖白 |
+| 表面 | `surface` | `#FFFFFF` |
+| 主文字 | `ink` | `#20201E` 炭黑 |
+| 次要文字 | `muted` | `#858585` |
+| 边框 | `line` | `#E6E3DB` 低对比暖灰 |
+| 强调 | `accent` | `#D97736` 深橙 |
+| 辅助绿 | `sage` | `#748A72` |
+| 辅助灰蓝 | `bluegray` | `#9AA7B0` |
+| 辅助浅棕 | `brown` | `#B8A48C` |
+
+### 形状与字体
+
+- 圆角：`sm 6 / md 10 / lg 14 / xl 20`（px）
+- 字体：系统无衬线栈（含 PingFang SC / 微软雅黑回退）
+- 间距、阴影在 `tailwind.config.ts` 内集中定义
+
+### 基础组件
+
+`Button / Card / Dialog / Input / Badge / Progress / EmptyState`，统一位于 `src/components/ui/`；页面与业务组件只组合复用，不在页面内复制重复样式。
+
+## 目录结构（阶段 1）
+
+```
+src/
+├── app/                  # 路由层（落地、认证、引导、应用内各模块）
+├── components/
+│   ├── ui/               # 基础可复用组件
+│   ├── layout/           # 外壳、侧边栏、顶栏、页头、模块骨架
+│   └── features/home/    # 首页各模块组件
+├── lib/                  # 工具函数、导航配置、隔离的预览数据
+└── app/globals.css       # 全局基础样式与令牌引用
+```
