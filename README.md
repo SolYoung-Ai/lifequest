@@ -37,7 +37,7 @@ npm run start
 
 ## 部署与域名
 
-本应用为 Next.js 全栈（中间件 / Server Action / SSR），不能使用 GitHub Pages 纯静态托管。生产需部署到支持 Node SSR 的平台（免费可选 Vercel Hobby；注意其免费档仅限个人非商用），在平台绑定自定义域名 `lifex.ink` 与 `www.lifex.ink`，再到 DNSPod 配置解析并等待证书签发；最后把 `https://lifex.ink` 加入 Supabase Auth 允许回调站点。生产环境变量需在托管平台配置 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`NEXT_PUBLIC_SITE_URL=https://lifex.ink`。
+本应用为 Next.js 全栈（中间件 / Server Action / SSR），不能使用 GitHub Pages 纯静态托管。生产部署到 Vercel，绑定 `lifex.ink` 与 `www.lifex.ink`，再到 DNSPod 配置解析并等待证书签发；最后把 `https://lifex.ink` 加入 Supabase Auth 允许回调站点。完整步骤见根目录 [`DEPLOY.md`](./DEPLOY.md)。
 
 ## 路由清单
 
