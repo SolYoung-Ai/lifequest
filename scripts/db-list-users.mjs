@@ -20,12 +20,7 @@ const client = new pg.Client({
   ssl: { rejectUnauthorized: false },
 });
 await client.connect();
-const users = await client.query(
-  "select id, email, created_at from auth.users order by created_at desc limit 5",
-);
-console.log("== auth.users ==");
-for (const u of users.rows) console.log(u.id, u.email, u.created_at?.toISOString());
-const profiles = await client.query("select id, display_name, onboarding_completed from public.profiles order by created_at desc limit 5");
-console.log("== profiles ==");
-for (const p of profiles.rows) console.log(p.id, p.display_name, p.onboarding_completed);
+const r = await client.query("select id, email, email_confirmed_at, created_at from auth.users order by created_at desc limit 10");
+console.log("users:", r.rows.length);
+for (const u of r.rows) console.log(`  ${u.email}  confirmed=${u.email_confirmed_at ? "yes" : "no"}  ${u.created_at}`);
 await client.end();

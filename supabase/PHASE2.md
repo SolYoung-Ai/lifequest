@@ -188,4 +188,8 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
 - 上线链路：① 把应用部署到托管平台并拿到平台默认访问地址；② 在托管平台绑定自定义域名 `lifex.ink`；③ 在 DNSPod 配置解析（apex 用 A 记录、www 用 CNAME 指向托管回源地址）；④ 平台签发/绑定证书；⑤ Supabase Auth 后台把 `https://lifex.ink` 加入允许的回调站点。
 - 生产环境变量需在托管平台配置：`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`NEXT_PUBLIC_SITE_URL=https://lifex.ink`；`SUPABASE_DB_PASSWORD` 仅本地迁移使用，不进入部署环境。
 
-**遗留说明**：数据库层越权隔离已验证通过；端到端双账号 REST 联调与附件签名 URL 访问，需在浏览器真实登录流程中补充。引导落库（会话→答案→档案）目前为顺序写入，未包数据库事务，后续可改为 RPC 事务函数以保证一致性。
+**浏览器实测补充**
+- 中间件守卫已在本地浏览器验证：未登录访问 `/app` 被重定向到 `/login`。
+- 本地注册被 Supabase 免费档发信限流（`over_email_send_rate_limit`，429）与邮箱确认开关拦截，暂未跑通真实「注册→确认→登录→引导→主页」链路；需在可正常发信的环境，或临时关闭邮箱确认后复测。
+
+**遗留说明**：数据库层越权隔离已验证通过；端到端双账号 REST 联调与附件签名 URL 访问，需在浏览器真实登录流程中补充。引导落库（会话→答案→档案）目前为顺序写入，未包数据库事务，后续可改为 RPC 事务函数以保证一致性。部署与域名绑定步骤见根目录 `DEPLOY.md`。
