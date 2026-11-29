@@ -64,6 +64,9 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
 - `supabase/migrations/0002_rls_grants.sql`
   - 为 `authenticated` 角色授予 public 表 DML 与序列权限，并设置后续表默认授权
   - 说明：RLS 负责行级归属过滤，角色表级 GRANT 是放行前置；`anon` 不授予私人表 DML
+- `supabase/migrations/0003_signup_trigger_definer.sql`
+  - 建档触发器 `handle_new_user` 改为 `SECURITY DEFINER`，避免 GoTrue 受限角色插入
+    `profiles/user_settings` 时被 RLS 拦截，修复注册时报 “Database error saving new user”
 
 > 表结构只通过迁移文件版本化管理；不在控制台手动补建不可追踪的结构。
 
@@ -150,13 +153,26 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
 | B 改不了 A 的目标 | 更新策略拦截 | ✅ rows=0 |
 | B 删不掉 A 的目标 | 删除策略拦截 | ✅ rows=0 |
 
-### 仍待真实浏览器会话联调
+### 本地端到端联调（已走通）
+
+本地 `next dev` + 内置浏览器实测：
+
+| 环节 | 预期 | 结果 |
+|---|---|---|
+| 未登录访问 `/app/*` | 重定向 `/login` | ✅ 守卫生效 |
+| 注册 | 建 auth 用户 + 触发器建档/设置 | ✅ 账号与 `profiles` 落库 |
+| 无会话提交引导 | 返回明确错误、不吞错 | ✅ 提示“登录状态已失效” |
+| 登录 | 写会话 Cookie | ✅ 进入引导门禁 |
+| 未完成引导访问 `/app` | 重定向 `/onboarding` | ✅ 守卫生效 |
+| 完成引导 | 会话→答案→档案状态落库 | ✅ 1 条会话 + 3 条答案，档案 `onboarding_completed=true` |
+| 退出登录 | 清除会话回 `/login` | ✅ 已验证 |
+
+### 仍待线上联调
 
 | 测试项 | 预期 | 当前状态 |
 |---|---|---|
 | 双账号经 REST/API 互查对方攻略 | RLS 拦截 | 策略已落地，待真实会话联调 |
 | 私有桶附件跨账号访问 | 桶私有 + 对象策略 | 策略已落地，待带签名 URL 联调 |
-| 注册→建档→引导→登录全流程 | 端到端可用 | 代码已就绪，待浏览器实测 |
 
 ### 代码审计与构建
 
@@ -164,5 +180,12 @@ guides: created_by ──> profiles.id；system_template 对所有已认证用�
 |---|---|---|
 | 前端不持有 Service Role Key | 代码审计已确认 | ✅ `src/` 内无 service_role/secret 引用 |
 | 构建 / 类型检查 | 通过 | ✅ `next build` 通过（18 页 + 中间件） |
+
+## 7. 域名与上线部署（待办）
+
+- 规划域名：`lifex.ink`（apex）+ `www.lifex.ink`。
+- 本应用为 Next.js 全栈（中间件 / Server Action / SSR），**不能部署到 GitHub Pages 纯静态托管**，需要支持 Node SSR 的托管目标。
+- 上线链路：① 把应用部署到托管平台并拿到平台默认访问地址；② 在托管平台绑定自定义域名 `lifex.ink`；③ 在 DNSPod 配置解析（apex 用 A 记录、www 用 CNAME 指向托管回源地址）；④ 平台签发/绑定证书；⑤ Supabase Auth 后台把 `https://lifex.ink` 加入允许的回调站点。
+- 生产环境变量需在托管平台配置：`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`NEXT_PUBLIC_SITE_URL=https://lifex.ink`；`SUPABASE_DB_PASSWORD` 仅本地迁移使用，不进入部署环境。
 
 **遗留说明**：数据库层越权隔离已验证通过；端到端双账号 REST 联调与附件签名 URL 访问，需在浏览器真实登录流程中补充。引导落库（会话→答案→档案）目前为顺序写入，未包数据库事务，后续可改为 RPC 事务函数以保证一致性。
