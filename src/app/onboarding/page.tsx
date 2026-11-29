@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { completeOnboardingAction } from "@/server/onboarding/actions";
 
 const STEPS = [
   {
@@ -23,19 +24,36 @@ const STEPS = [
   },
 ];
 
-/** 阶段 1：自适应人生问答的交互骨架，答案暂不落库。 */
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   const total = STEPS.length;
   const current = STEPS[step];
   const isLast = step === total - 1;
 
   function next() {
+    if (!selected) return;
+    const collected = { ...answers, [step]: selected };
+    setAnswers(collected);
+
     if (isLast) {
-      router.push("/app");
+      const payload = STEPS.map((s, i) => ({
+        question_key: `step_${i}`,
+        answer_value: { question: s.question, answer: collected[i] },
+      }));
+      startTransition(async () => {
+        const res = await completeOnboardingAction(payload);
+        if (res.ok) {
+          router.push("/app");
+        } else {
+          setError(res.error ?? "保存失败，请稍后重试。");
+        }
+      });
       return;
     }
     setStep((s) => s + 1);
@@ -47,9 +65,7 @@ export default function OnboardingPage() {
       <div className="space-y-6">
         <Progress value={((step + 1) / total) * 100} tone="accent" />
         <div>
-          <p className="text-xs text-muted">
-            第 {step + 1} / {total} 步
-          </p>
+          <p className="text-xs text-muted">第 {step + 1} / {total} 步</p>
           <h2 className="mt-1 text-base font-semibold text-ink">{current.question}</h2>
         </div>
 
@@ -57,6 +73,7 @@ export default function OnboardingPage() {
           {current.options.map((option) => (
             <button
               key={option}
+              type="button"
               onClick={() => setSelected(option)}
               className={cn(
                 "w-full rounded-md border px-4 py-3 text-left text-sm transition-colors",
@@ -70,11 +87,13 @@ export default function OnboardingPage() {
           ))}
         </div>
 
+        {error && <p className="text-xs text-accent" role="alert">{error}</p>}
+
         <div className="flex justify-between">
           <Button variant="ghost" size="sm" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
             <ArrowLeft className="h-4 w-4" /> 上一步
           </Button>
-          <Button variant="primary" size="sm" onClick={next} disabled={!selected}>
+          <Button variant="primary" size="sm" onClick={next} disabled={!selected || pending} loading={pending}>
             {isLast ? "完成" : "下一步"} <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
