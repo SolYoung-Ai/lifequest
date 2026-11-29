@@ -37,9 +37,9 @@ Vercel 会自动签发 TLS 证书（通常几分钟）。
 | 主机记录 | 记录类型 | 记录值 | 说明 |
 |---|---|---|---|
 | `@` | A | `76.76.21.21` | 根域指向 Vercel |
-| `www` | CNAME | `cname.vercel-dns.com` | www 子域指向 Vercel |
+| `www` | A | `76.76.21.21` | www 子域指向 Vercel（备选：CNAME `cname.vercel-dns.com`） |
 
-> 当前 `lifex.ink` 仅有 NS 记录，A/CNAME 为空；解析生效后回到 Vercel Domains 等待状态变为已配置/证书有效。
+> 实测落地：`@` 与 `www` 均为 A 记录指向 `76.76.21.21`（Anycast），功能与 CNAME 等价。解析生效后回到 Vercel Domains 等待状态变为已配置/证书有效；根域会 308 跳转到 `www.lifex.ink`。
 
 ## 4. Supabase Auth 回调配置
 
@@ -67,8 +67,21 @@ Vercel 会自动签发 TLS 证书（通常几分钟）。
 3. 注册 → 邮箱确认 → 登录 → 引导 → `/app` 全流程可用。
 4. 在浏览器网络面板确认前端 bundle 不含 Service Role Key。
 
-## 当前状态（阶段 2 收尾）
+## 当前状态（部署上线）
 
-- 已验证：19 张表 / RLS / 私有桶 / 角色授权落地；数据库层跨账号隔离 8/8 通过；`next build` 通过；未登录访问 `/app` 被守卫重定向到 `/login`。
-- 待真实环境联调：注册→邮箱确认→登录→引导→主页；附件私有桶带签名 URL 访问。
+**已上线**
+
+- Vercel 项目 `lifequest`（账号 `solyoung-ai`）首次生产部署成功；默认地址 `https://lifequest-theta-eight.vercel.app`。
+- 自定义域名 `lifex.ink` / `www.lifex.ink` 已绑定并在浏览器验收通过：首页、登录页正常加载，HTTPS 证书有效；未登录访问 `/app` 被中间件重定向到 `/login`。
+- Supabase Auth 已配置：Site URL `https://lifex.ink`；Redirect URLs 允许 `https://lifex.ink/**`、`https://www.lifex.ink/**`。
+- DNS：DNSPod 已加 `@` 与 `www` 两条 A 记录 → `76.76.21.21`；权威 NS 已回包。
+
+**已验证（数据库/前端骨架）**
+
+- 19 张表 / RLS / 私有桶 / 角色授权落地；数据库层跨账号隔离 8/8 通过；`next build` 通过。
+
+**待真实环境复测**
+
+- 注册 → 邮箱确认 → 登录 → 引导 → `/app` 全流程；附件私有桶带签名 URL 访问。
 - 本地注册受 Supabase 免费档发信限流（`over_email_send_rate_limit`，429）与邮箱确认开关限制，端到端登录需在可正常发信或关闭邮箱确认的环境复测。
+- 备注：本机 curl 直连 Vercel 边缘（含默认 vercel.app）存在出口超时，属本地网络链路现象；浏览器经内置浏览器链路访问正常。
