@@ -2,7 +2,7 @@
 
 **Personal Life Operating System** — 帮助用户认识自己、规划人生、发展技能、完成挑战、记录经历并积累人生经验的个人操作系统。
 
-> 当前为 **阶段 1：前端项目骨架与统一设计系统**。本阶段不接入真实后端，预览数据与业务逻辑隔离（见 `src/lib/preview.ts` 顶部说明）。
+> **阶段 2 已完成**：Supabase 集成、用户认证、数据库迁移、RLS 隐私隔离与私有存储桶；前端骨架与设计系统见阶段 1。部分模块页面仍为占位原型，真实业务数据在后续阶段接入。
 
 ## 技术栈
 
@@ -27,7 +27,17 @@ npm run build
 npm run start
 ```
 
-环境变量示例见 `.env.example`；阶段 1 无需任何密钥即可运行。
+环境变量示例见 `.env.example`。本地迁移/校验脚本直连 Postgres 使用 `scripts/` 下工具，不进入前端 bundle。
+
+## 数据库与安全
+
+- 表结构、外键、触发器、RLS 策略、私有桶均通过 `supabase/migrations/` 版本化管理，不在控制台手建。
+- 本地隔离测试：`node scripts/rls-isolation-test.mjs`（事务内造 A/B 两账号验证跨账号越权，结束回滚）。
+- 前端只持有公开 anon key；Service Role Key 严禁进入前端与仓库。
+
+## 部署与域名
+
+本应用为 Next.js 全栈（中间件 / Server Action / SSR），不能使用 GitHub Pages 纯静态托管。生产需部署到支持 Node SSR 的平台（免费可选 Vercel Hobby；注意其免费档仅限个人非商用），在平台绑定自定义域名 `lifex.ink` 与 `www.lifex.ink`，再到 DNSPod 配置解析并等待证书签发；最后把 `https://lifex.ink` 加入 Supabase Auth 允许回调站点。生产环境变量需在托管平台配置 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`NEXT_PUBLIC_SITE_URL=https://lifex.ink`。
 
 ## 路由清单
 
