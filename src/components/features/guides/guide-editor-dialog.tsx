@@ -107,8 +107,8 @@ export function GuideEditorDialog({ open, onClose, board, initial, onSaved }: Gu
     try {
       const path = await uploadAttachment(file, "guide");
       setCoverUrl(path);
-    } catch {
-      setError("封面图片上传失败，请稍后重试。");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "封面图片上传失败，请稍后重试。");
     }
   }
 
@@ -191,12 +191,12 @@ export function GuideEditorDialog({ open, onClose, board, initial, onSaved }: Gu
 
         <div>
           <label className="mb-1.5 block text-xs font-medium text-ink-soft">核心内容</label>
-          <RichTextEditor value={coreContent} onChange={setCoreContent} />
+          <RichTextEditor value={coreContent} onChange={setCoreContent} onUploadError={(msg) => setError(msg)} />
         </div>
 
         <div>
           <label className="mb-1.5 block text-xs font-medium text-ink-soft">操作步骤</label>
-          <RichTextEditor value={steps} onChange={setSteps} />
+          <RichTextEditor value={steps} onChange={setSteps} onUploadError={(msg) => setError(msg)} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

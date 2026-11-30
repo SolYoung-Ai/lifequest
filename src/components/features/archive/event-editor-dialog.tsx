@@ -95,8 +95,8 @@ export function EventEditorDialog({ open, onClose, board, initial, onSaved }: Ev
         paths.push(path);
       }
       setImagePaths((prev) => [...prev, ...paths]);
-    } catch {
-      setError("图片上传失败，请稍后重试。");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "图片上传失败，请稍后重试。");
     }
   }
 

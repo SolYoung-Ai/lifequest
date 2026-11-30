@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseServer } from "@/server/supabase/server";
+import { removeStorageObjects } from "@/server/supabase/storage";
 import {
   GUIDE_CATEGORIES,
   GUIDE_STATUSES,
@@ -186,10 +187,11 @@ export async function updateGuideAction(guideId: string, input: GuideFormInput):
 
   const { data: existing } = await supabase
     .from("guides")
-    .select("id, created_by")
+    .select("id, created_by, cover_url")
     .eq("id", guideId)
     .single();
   if (!existing || existing.created_by !== user.id) return { ok: false, error: "攻略不存在或无权修改。" };
+  const previousCover = (existing.cover_url as string | null) ?? null;
 
   const owned = await loadOwnedIds(supabase, user.id);
   const { error, normalized } = validateInput(input, owned);
@@ -215,6 +217,11 @@ export async function updateGuideAction(guideId: string, input: GuideFormInput):
 
   if (updateError) return { ok: false, error: `攻略更新失败：${updateError.message}` };
 
+  // 更换或移除封面时，回收被替换的旧封面对象
+  if (previousCover && previousCover !== normalized.coverUrl) {
+    await removeStorageObjects(supabase, [previousCover]);
+  }
+
   await syncGuideRelations(supabase, user.id, guideId, normalized.linked);
   return { ok: true };
 }
@@ -229,10 +236,22 @@ export async function deleteGuideAction(guideId: string): Promise<ActionResult> 
 
   const { data: existing } = await supabase
     .from("guides")
-    .select("id, created_by")
+    .select("id, created_by, cover_url")
     .eq("id", guideId)
     .single();
   if (!existing || existing.created_by !== user.id) return { ok: false, error: "攻略不存在或无权删除。" };
+
+  // 删行前取封面与附件存储路径，供级联回收私有桶对象
+  const { data: attachmentRows } = await supabase
+    .from("attachments")
+    .select("storage_path")
+    .eq("user_id", user.id)
+    .eq("owner_type", "guide")
+    .eq("owner_id", guideId);
+  const storagePaths = [
+    (existing.cover_url as string | null) ?? null,
+    ...(attachmentRows ?? []).map((r) => r.storage_path as string),
+  ].filter((p): p is string => Boolean(p));
 
   await supabase
     .from("entity_relations")
@@ -254,5 +273,7 @@ export async function deleteGuideAction(guideId: string): Promise<ActionResult> 
     .eq("created_by", user.id);
 
   if (deleteError) return { ok: false, error: `攻略删除失败：${deleteError.message}` };
+
+  await removeStorageObjects(supabase, storagePaths);
   return { ok: true };
 }

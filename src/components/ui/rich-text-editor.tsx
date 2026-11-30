@@ -12,12 +12,13 @@ interface RichTextEditorProps {
   value: Record<string, unknown> | null;
   onChange: (json: Record<string, unknown>) => void;
   editable?: boolean;
+  onUploadError?: (message: string) => void;
 }
 
 const TOOLBAR_BTN =
   "rounded-sm px-2 py-1 text-xs text-ink-soft transition-colors hover:bg-line/60 hover:text-ink";
 
-export function RichTextEditor({ value, onChange, editable = true }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, editable = true, onUploadError }: RichTextEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
@@ -39,8 +40,8 @@ export function RichTextEditor({ value, onChange, editable = true }: RichTextEdi
     try {
       const path = await uploadAttachment(file, "guide");
       editor.chain().focus().setImage({ src: path }).run();
-    } catch {
-      // 上传失败由界面反馈，这里不打断编辑
+    } catch (err) {
+      onUploadError?.(err instanceof Error ? err.message : "图片上传失败，请稍后重试。");
     }
   }
 

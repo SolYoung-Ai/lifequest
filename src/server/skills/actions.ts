@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseServer } from "@/server/supabase/server";
+import { levelFromXp } from "@/lib/xp";
 import {
   RECORD_TYPES,
   SKILL_STATES,
@@ -362,7 +363,7 @@ export async function addSkillRecordAction(
     else if (r.change_type === "reset") xp -= r.amount;
   }
   xp = Math.max(0, xp);
-  const level = Math.max(1, Math.ceil(xp / 100));
+  const level = levelFromXp(xp);
 
   await supabase.from("skills").update({ xp, level }).eq("id", skillId).eq("user_id", user.id);
   return { ok: true };

@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseServer } from "@/server/supabase/server";
+import { removeStorageObjects } from "@/server/supabase/storage";
 import { EVENT_TYPES, type EventFormInput, type EventType } from "@/lib/archive/domain";
 
 type ActionResult = { ok: boolean; error?: string };
@@ -203,7 +204,16 @@ export async function updateEventAction(eventId: string, input: EventFormInput):
 
   if (updateError) return { ok: false, error: `事件更新失败：${updateError.message}` };
 
-  // 附件：先清空本事件的附件记录，再按表单回传路径重建
+  // 附件：先取旧路径，清空记录后按表单回传路径重建；被移除的图片级联删除桶内对象
+  const { data: oldAttachmentRows } = await supabase
+    .from("attachments")
+    .select("storage_path")
+    .eq("user_id", user.id)
+    .eq("owner_type", "life_event")
+    .eq("owner_id", eventId);
+  const oldPaths = (oldAttachmentRows ?? []).map((r) => r.storage_path as string);
+  const removedPaths = oldPaths.filter((p) => !normalized.imagePaths.includes(p));
+
   await supabase
     .from("attachments")
     .delete()
@@ -221,6 +231,7 @@ export async function updateEventAction(eventId: string, input: EventFormInput):
       })),
     );
   }
+  await removeStorageObjects(supabase, removedPaths);
 
   await syncEventRelations(supabase, user.id, eventId, normalized.linked);
   return { ok: true };
@@ -240,6 +251,15 @@ export async function deleteEventAction(eventId: string): Promise<ActionResult> 
     .eq("id", eventId)
     .single();
   if (!existing || existing.user_id !== user.id) return { ok: false, error: "事件不存在或无权删除。" };
+
+  // 删行前先取附件存储路径，供级联回收私有桶对象
+  const { data: attachmentRows } = await supabase
+    .from("attachments")
+    .select("storage_path")
+    .eq("user_id", user.id)
+    .eq("owner_type", "life_event")
+    .eq("owner_id", eventId);
+  const attachmentPaths = (attachmentRows ?? []).map((r) => r.storage_path as string);
 
   await supabase
     .from("entity_relations")
@@ -261,5 +281,7 @@ export async function deleteEventAction(eventId: string): Promise<ActionResult> 
     .eq("user_id", user.id);
 
   if (deleteError) return { ok: false, error: `事件删除失败：${deleteError.message}` };
+
+  await removeStorageObjects(supabase, attachmentPaths);
   return { ok: true };
 }
