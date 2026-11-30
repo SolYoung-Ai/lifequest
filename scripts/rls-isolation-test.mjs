@@ -55,7 +55,7 @@ try {
     [B],
   );
   await client.query(
-    "insert into public.goals (user_id, category, title) values ($1,'career','A 的目标')",
+    "insert into public.goals (user_id, category, title) values ($1,'action','A 的目标')",
     [A],
   );
   await client.query("insert into public.skills (user_id, name) values ($1,'A 的技能')", [A]);
@@ -85,7 +85,7 @@ try {
   await client.query("savepoint sp_cross_insert");
   try {
     await client.query(
-      "insert into public.goals (user_id, category, title) values ($1,'career','越权写入')",
+      "insert into public.goals (user_id, category, title) values ($1,'action','越权写入')",
       [A],
     );
   } catch (e) {

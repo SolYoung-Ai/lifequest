@@ -161,16 +161,11 @@ export function AiGuidePanel({ configured }: AiGuidePanelProps) {
     else setError(res.error ?? "攻略采纳失败，请稍后重试。");
   };
 
-  const adoptedButton = (key: string) =>
-    adopted.has(key) ? (
-      <Badge tone="sage">
-        <CheckCircle2 className="h-3 w-3" /> 已采纳
-      </Badge>
-    ) : (
-      <Button size="sm" variant="outline" disabled={adoptingKey === key} onClick={() => {}}>
-        采纳
-      </Button>
-    );
+  const adoptedBadge = () => (
+    <Badge tone="sage">
+      <CheckCircle2 className="h-3 w-3" /> 已采纳
+    </Badge>
+  );
 
   return (
     <div className="space-y-6">
@@ -279,7 +274,7 @@ export function AiGuidePanel({ configured }: AiGuidePanelProps) {
                       <Badge tone="muted">优先级 {goal.priority}</Badge>
                     </div>
                   </div>
-                  {adopted.has(`goal:${i}`) ? adoptedButton(`goal:${i}`) : (
+                  {adopted.has(`goal:${i}`) ? adoptedBadge() : (
                     <Button size="sm" variant="outline" disabled={adoptingKey === `goal:${i}`} onClick={() => adoptGoal(goal, i)}>
                       采纳为目标
                     </Button>
@@ -304,7 +299,7 @@ export function AiGuidePanel({ configured }: AiGuidePanelProps) {
                       <Badge tone="muted">+{quest.xpReward} XP</Badge>
                     </div>
                   </div>
-                  {adopted.has(`quest:${i}`) ? adoptedButton(`quest:${i}`) : (
+                  {adopted.has(`quest:${i}`) ? adoptedBadge() : (
                     <Button size="sm" variant="outline" disabled={adoptingKey === `quest:${i}`} onClick={() => adoptQuest(quest, i)}>
                       采纳为任务
                     </Button>
@@ -327,7 +322,7 @@ export function AiGuidePanel({ configured }: AiGuidePanelProps) {
                   {skill.category && <Badge tone="bluegray">{skill.category}</Badge>}
                   {skill.description && <p className="text-xs text-muted">{skill.description}</p>}
                 </div>
-                {adopted.has(`skill:${i}`) ? adoptedButton(`skill:${i}`) : (
+                {adopted.has(`skill:${i}`) ? adoptedBadge() : (
                   <Button size="sm" variant="outline" disabled={adoptingKey === `skill:${i}`} onClick={() => adoptSkill(skill, i)}>
                     采纳为技能
                   </Button>
@@ -360,7 +355,7 @@ export function AiGuidePanel({ configured }: AiGuidePanelProps) {
               </ol>
             )}
             <div className="pt-1">
-              {adopted.has("guide:0") ? adoptedButton("guide:0") : (
+              {adopted.has("guide:0") ? adoptedBadge() : (
                 <Button size="sm" variant="outline" disabled={adoptingKey === "guide:0"} onClick={() => adoptGuide(result.draft)}>
                   采纳为攻略草稿
                 </Button>
