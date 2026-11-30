@@ -106,7 +106,7 @@
 
 ## 7. 已知问题
 
-1. **注册 → 登录闭环被邮箱确认阻塞**：Supabase 项目开启了 Confirm Email，注册落库但未确认邮箱，密码登录返回 `email_not_confirmed`。代码侧已补「重发确认邮件」动作与认证错误码中文化（注册页可见重发按钮）；但**永久关闭该确认仍是平台级配置**，anon key / DB 密码 / 应用代码均无法修改，需在 Dashboard 关闭 Confirm Email，或提供 PAT 经 Management API 设置 `mailer_autoconfirm: true`。本地联调可用 `scripts/dev-bootstrap-user.mjs` / `db-confirm-user.mjs` 标记账号已确认。
+1. ~~注册 → 登录闭环被邮箱确认阻塞~~ **已解除**：已在 Dashboard → Authentication → Sign In / Providers → User Signups 关闭 `Confirm email` 并保存（toast 提示 Successfully updated settings）。实测：新注册直接签发会话、密码登录成功返回会话；测试账号已清理，`auth.users` 剩余 0。代码侧另补了「重发确认邮件」动作与认证错误码中文化。**安全提示**：关闭邮箱确认后，任何人可用非本人邮箱注册，正式对外上线前建议重新开启 Confirm Email 或接入自定义 SMTP。
 2. ~~附件删除残留 Storage 对象~~ **已修复**（commit `748bbc7`）：删除 / 编辑事件、攻略时，先取旧路径再重建记录，并级联回收私有桶内附件与旧封面对象；存储删除失败仅记服务端日志、不阻断主流程。孤儿文件定时巡检仍未做。
 3. ~~上传缺少客户端大小 / 类型硬校验~~ **已修复**（commit `748bbc7`）：`uploadAttachment` 前置校验类型白名单（JPG / PNG / WebP / GIF）与 5MB 上限，校验失败抛出中文提示，三个编辑器入口（事件图片、攻略封面、富文本插图）均透出错误信息。受「浏览器直传 Storage」架构限制，服务端动作拿不到文件字节，无法做服务端字节级二次校验；桶 RLS 仅允许已登录 owner 写入。
 4. ~~经验等级口径表述不一致~~ **已修复**（commit `748bbc7`）：新增 `src/lib/xp.ts` 的 `levelFromXp`，技能成长记录改用统一公式 `max(1, floor(xp/100)+1)`，与 0007 RPC SQL `greatest(1, floor(xp/100)+1)` 对齐。
