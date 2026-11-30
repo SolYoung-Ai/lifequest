@@ -51,3 +51,39 @@
 .animate-question-in {
   animation: question-in 0.28s ease-out;
 }
+
+/* TipTap 富文本基础排版 */
+.rich-text {
+  @apply text-sm leading-relaxed text-ink;
+}
+.rich-text h2 {
+  @apply mt-3 mb-1.5 text-base font-semibold text-ink;
+}
+.rich-text h3 {
+  @apply mt-2 mb-1 text-sm font-semibold text-ink;
+}
+.rich-text p {
+  @apply my-1.5;
+}
+.rich-text ul {
+  @apply my-1.5 list-disc pl-5;
+}
+.rich-text ol {
+  @apply my-1.5 list-decimal pl-5;
+}
+.rich-text blockquote {
+  @apply my-2 border-l-2 border-line pl-3 text-ink-soft;
+}
+.rich-text pre {
+  @apply my-2 overflow-x-auto rounded-md bg-background px-3 py-2 text-xs text-ink;
+}
+.rich-text img {
+  @apply my-2 max-w-full rounded-md;
+}
+.rich-text a {
+  @apply text-accent underline underline-offset-2;
+}
+.rich-text ul li,
+.rich-text ol li {
+  @apply my-0.5;
+}

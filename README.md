@@ -2,14 +2,14 @@
 
 **Personal Life Operating System** — 帮助用户认识自己、规划人生、发展技能、完成挑战、记录经历并积累人生经验的个人操作系统。
 
-> **阶段 4C 已完成**：QUESTS 任务系统、ACHIEVEMENTS 成就系统与统一 XP 经验体系（五类任务、单事务完成流程、经验流水、预设 / 自定义成就）；阶段 4B 完成 SKILLS 技能树，阶段 4A 完成 HOME 控制台与 PLAN 四级目标，阶段 3 完成人生初始化引导，阶段 2 落地认证 / 迁移 / RLS / 私有桶，阶段 1 提供前端骨架与设计系统。其余模块仍为占位原型。
+> **阶段 4D 已完成**：GUIDES 人生攻略（TipTap 富文本、结构化板块、标签分类、草稿 / 发布、关联业务对象）与 ARCHIVE 人生存档（时间线事件、分类、图片附件、关联对象，按年月类型筛选）；阶段 4C 完成 QUESTS 任务、ACHIEVEMENTS 成就与统一 XP 经验体系，阶段 4B 完成 SKILLS 技能树，阶段 4A 完成 HOME 控制台与 PLAN 四级目标，阶段 3 完成人生初始化引导，阶段 2 落地认证 / 迁移 / RLS / 私有桶，阶段 1 提供前端骨架与设计系统。其余模块仍为占位原型。
 
 ## 技术栈
 
 - Next.js 15（App Router）+ React 19 + TypeScript（strict）
 - Tailwind CSS 3（设计令牌集中在 `tailwind.config.ts`）
 - Lucide Icons
-- 图表 / 流程 / 富文本等依赖在后续阶段按需引入
+- TipTap（富文本攻略编辑器）；图表 / 流程等依赖在后续阶段按需引入
 
 ## 快速启动
 
@@ -53,8 +53,8 @@ npm run start
 | `/app/skills` | SKILLS | XYFlow 技能树：节点 / 连线 / 折叠 / 拖拽缩放、详情面板、成长记录、父子与前置关系 |
 | `/app/quests` | QUESTS | 五类任务：主线 / 支线 / 日常 / 限时挑战 / 人生 Boss；创建编辑删除、完成凭证、单事务完成流程 |
 | `/app/achievements` | ACHIEVEMENTS | 成就墙：预设与自定义成就、稀有度、解锁时间、图片、关联事件；最近经验流水 |
-| `/app/guides` | GUIDES | 人生攻略（占位） |
-| `/app/archive` | ARCHIVE | 人生存档（占位） |
+| `/app/guides` | GUIDES | 人生攻略：TipTap 富文本、适用场景 / 核心内容 / 步骤 / 踩坑 / 总结 / 资源、标签分类、草稿与发布、关联目标技能任务成就事件 |
+| `/app/archive` | ARCHIVE | 人生存档：时间线事件、分类、发生时间、文字记录、图片附件、关联对象；按年份 / 月份 / 类型筛选 |
 | `/app/insights` | INSIGHTS | 人生洞察（占位） |
 | `/app/settings` | SETTINGS | 系统设置（占位） |
 

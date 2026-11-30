@@ -1,6 +1,9 @@
-import { Archive } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getArchiveBoard } from "@/server/archive/board";
+import { ArchiveTimeline } from "@/components/features/archive/archive-timeline";
 
-export default function ArchivePage() {
-  return <ModulePage icon={Archive} title="人生存档" description="经历、日记、事件与反思的时间记录。" />;
+export default async function ArchivePage() {
+  const board = await getArchiveBoard();
+  if (!board) redirect("/login");
+  return <ArchiveTimeline board={board} />;
 }
