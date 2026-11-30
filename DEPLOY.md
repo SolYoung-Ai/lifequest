@@ -85,3 +85,71 @@ Vercel 会自动签发 TLS 证书（通常几分钟）。
 - 注册 → 邮箱确认 → 登录 → 引导 → `/app` 全流程；附件私有桶带签名 URL 访问。
 - 本地注册受 Supabase 免费档发信限流（`over_email_send_rate_limit`，429）与邮箱确认开关限制，端到端登录需在可正常发信或关闭邮箱确认的环境复测。
 - 备注：本机 curl 直连 Vercel 边缘（含默认 vercel.app）存在出口超时，属本地网络链路现象；浏览器经内置浏览器链路访问正常。
+
+---
+
+## 7. 大陆访问问题与境外节点部署（免备案）
+
+### 7.1 现象与根因
+
+- `lifex.ink` 从大陆直连时好时坏、经常超时；实测同网络下 GitHub Pages 5/5 通（0.9–1.3s），Vercel `76.76.21.21` 5/5 全超时，路由在国际出口后被丢包。
+- **根因是 Vercel 出口线路被限流，不是域名没备案。** 备案法规只强制「服务器放在大陆境内」；境外机房的网站不备案也能被大陆访问。
+- 后端 Supabase（新加坡）本机直连约 1s 可达，暂保留不动；前端迁出 Vercel 即可。
+
+### 7.2 部署形态前提
+
+- 应用为 Next.js 全栈（中间件 + Server Action + SSR），必须有 Node 运行时，不能纯静态托管。
+- `next.config.ts` 已开启 `output: "standalone"`，构建产物在 `.next/standalone/`，可在任意境外 Linux 主机或容器内以 `node server.js` 运行。
+- 本地已冒烟验证：standalone 进程启动后首页 / 登录页均 200。
+
+### 7.3 路线 A：Zeabur 香港区（托管、免运维，推荐先试）
+
+1. 注册并登录 Zeabur，新建项目，区域选 **AWS ap-east-1（香港）**。
+2. 接入 GitHub 仓库 `SolYoung-Ai/lifequest`；平台自动识别 Next.js，无需改代码。
+3. 在项目环境变量中配置（见 7.5）。
+4. 触发部署，拿到 `*.zeabur.app` 预览地址；确认大陆直连可达后，再在 Zeabur 绑定 `lifex.ink`。
+5. 说明：Zeabur 以持久服务器运行 Next，原生支持 API Routes 与 Server Actions。
+
+### 7.4 路线 B：香港轻量服务器自建（最可控）
+
+产物与配置：
+
+- `Dockerfile`：多阶段构建，运行 standalone 产物（容器方式）。
+- `deploy/ecosystem.config.cjs`：PM2 进程配置（非容器方式）。
+- `deploy/nginx.conf`：Nginx 反代到 `127.0.0.1:3000`。
+
+非容器方式在服务器上：
+
+```bash
+git pull
+npm ci
+npm run build
+mkdir -p /app/lifequest
+cp -r .next/standalone/* /app/lifequest/
+cp -r .next/static /app/lifequest/.next/static
+cp -r public /app/lifequest/ 2>/dev/null || true
+pm2 start deploy/ecosystem.config.cjs
+```
+
+容器方式：
+
+```bash
+docker build -t lifequest .
+docker run -d --name lifequest -p 3000:3000 --env-file .env.production lifequest
+```
+
+### 7.5 运行时环境变量（任一平台都要配）
+
+| 变量 | 值 |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://wnfpiztqweamdqvqynzv.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 前端公开 anon key（见本地 `.env.local`，勿提交仓库） |
+| `NEXT_PUBLIC_SITE_URL` | `https://lifex.ink` |
+
+> `SUPABASE_DB_PASSWORD` 仅本地迁移脚本使用，不进生产运行时；AI_* 未配置时 AI 模块自动降级，不影响核心功能。
+
+### 7.6 域名与备案说明
+
+- 境外主机（香港 / 海外）绑定自有域名**不强制 ICP 备案**；在 DNSPod 把 `@`、`www` 的 A 记录指向新主机 IP 即可，HTTPS 用 Let's Encrypt / 平台托管证书。
+- 若日后迁回大陆境内节点，绑定自有域名才必须完成 ICP 备案。
+- 国内 PaaS 的默认/预览域名（厂商已备案）仅适合测试：IGA 预览链 3 小时过期，CloudBase 默认域名带合规提醒中间页并有流量风控，不能作为正式对外入口。
