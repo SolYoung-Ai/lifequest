@@ -2,7 +2,7 @@
 
 import { createSupabaseServer } from "@/server/supabase/server";
 
-export type AuthResult = { ok: boolean; error?: string };
+export type AuthResult = { ok: boolean; error?: string; needsConfirmation?: boolean };
 
 /** 注册：创建认证账号，并由数据库触发器自动建档与设置项。 */
 export async function signupAction(formData: FormData): Promise<AuthResult> {
@@ -15,7 +15,7 @@ export async function signupAction(formData: FormData): Promise<AuthResult> {
   }
 
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { name } },
@@ -24,7 +24,8 @@ export async function signupAction(formData: FormData): Promise<AuthResult> {
   if (error) {
     return { ok: false, error: error.message };
   }
-  return { ok: true };
+  // 未返回会话说明项目开启了邮箱确认：账号已落库，但需确认邮箱后才能登录。
+  return { ok: true, needsConfirmation: !data?.session };
 }
 
 /** 登录：密码校验并写入会话 Cookie。 */

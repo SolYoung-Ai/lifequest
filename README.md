@@ -34,6 +34,8 @@ npm run start
 - 表结构、外键、触发器、RLS 策略、私有桶均通过 `supabase/migrations/` 版本化管理，不在控制台手建。
 - 本地隔离测试：`node scripts/rls-isolation-test.mjs`（事务内造 A/B 两账号验证跨账号越权，结束回滚）。
 - 前端只持有公开 anon key；Service Role Key 严禁进入前端与仓库。
+- 本地联调账号：项目默认开启邮箱确认，注册后需确认邮箱才能登录。开发环境可一键建号并标记已确认：
+  `node scripts/dev-bootstrap-user.mjs <email> [password] [name]`，随后在 `/login` 登录联调。该脚本仅本地使用，不进入生产放行路径。
 
 ## 部署与域名
 
