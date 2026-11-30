@@ -115,10 +115,16 @@ export async function confirmOnboardingAction(
   }
 
   // 6. 初始目标建议（确认后创建为进行中目标，可后续调整）
+  //    按时间跨度映射到 PLAN 四级层级：long→长期，medium→里程碑，short→行动
   if (draft.goalSuggestions.length > 0) {
+    const horizonToTier: Record<"short" | "medium" | "long", string> = {
+      long: "long_term",
+      medium: "milestone",
+      short: "action",
+    };
     const goalRows = draft.goalSuggestions.map((goal) => ({
       user_id: user.id,
-      category: "initial",
+      category: horizonToTier[goal.horizon],
       title: goal.title,
       description: goal.description,
       horizon: goal.horizon,

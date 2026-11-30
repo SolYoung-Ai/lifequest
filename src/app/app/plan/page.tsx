@@ -1,6 +1,9 @@
-import { Target } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getGoalBoard } from "@/server/plan/board";
+import { PlanBoard } from "@/components/features/plan/plan-board";
 
-export default function PlanPage() {
-  return <ModulePage icon={Target} title="人生规划" description="长、中、短期目标及其拆解与优先级。" />;
+export default async function PlanPage() {
+  const board = await getGoalBoard();
+  if (!board) redirect("/login");
+  return <PlanBoard board={board} />;
 }
