@@ -1,6 +1,9 @@
-import { Lightbulb } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getInsightsBoard } from "@/server/insights/board";
+import { InsightsBoard } from "@/components/features/insights/insights-board";
 
-export default function InsightsPage() {
-  return <ModulePage icon={Lightbulb} title="人生洞察" description="基于任务、技能与存档的总结与趋势洞察。" />;
+export default async function InsightsPage() {
+  const board = await getInsightsBoard();
+  if (!board) redirect("/login");
+  return <InsightsBoard board={board} />;
 }

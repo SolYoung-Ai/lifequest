@@ -8,6 +8,7 @@ import {
   BookOpen,
   Archive,
   Lightbulb,
+  Bot,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -29,5 +30,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "人生攻略", href: "/app/guides", icon: BookOpen },
   { label: "人生存档", href: "/app/archive", icon: Archive },
   { label: "人生洞察", href: "/app/insights", icon: Lightbulb },
+  { label: "AI 助手", href: "/app/ai-guide", icon: Bot },
   { label: "系统设置", href: "/app/settings", icon: Settings },
 ];
