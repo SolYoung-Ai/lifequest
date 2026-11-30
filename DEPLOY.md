@@ -102,15 +102,23 @@ Vercel 会自动签发 TLS 证书（通常几分钟）。
 - `next.config.ts` 已开启 `output: "standalone"`，构建产物在 `.next/standalone/`，可在任意境外 Linux 主机或容器内以 `node server.js` 运行。
 - 本地已冒烟验证：standalone 进程启动后首页 / 登录页均 200。
 
-### 7.3 路线 A：Zeabur 香港区（托管、免运维，推荐先试）
+### 7.3 已弃用：Zeabur
 
-1. 注册并登录 Zeabur，新建项目，区域选 **AWS ap-east-1（香港）**。
-2. 接入 GitHub 仓库 `SolYoung-Ai/lifequest`；平台自动识别 Next.js，无需改代码。
-3. 在项目环境变量中配置（见 7.5）。
-4. 触发部署，拿到 `*.zeabur.app` 预览地址；确认大陆直连可达后，再在 Zeabur 绑定 `lifex.ink`。
-5. 说明：Zeabur 以持久服务器运行 Next，原生支持 API Routes 与 Server Actions。
+Zeabur 官方公告：2026/12/1 起共享集群服务暂停、专用服务器按到期日陆续关闭，**2026/12/31 全部停止运营**，且已停止新购服务器与域名。本项目未在 Zeabur 上创建过资源，无需迁移备份；不要再选用该平台。
 
-### 7.4 路线 B：香港轻量服务器自建（最可控）
+### 7.4 路线 A（备选探路）：海外托管平台·新加坡 / 东京节点
+
+- 候选：Render（新加坡）、Railway（亚太仅新加坡）、Fly.io（新加坡）、Koyeb。均**无香港节点**，仍跨国际骨干，与 Vercel 同一条风险链路，大陆可达性必须部署后实测。
+- 免费/低价档：Render 免费实例 15 分钟无流量休眠、冷启动约 1 分钟；Railway Hobby $5/月含 $5 额度后按用量；Fly 无免费档。
+- 做法：先接 GitHub 仓库、用平台二级域名实测大陆直连；确认稳定后再绑定 `lifex.ink`。仅适合先探路，正式生产建议回到 7.5。
+
+### 7.5 路线 B（推荐）：香港轻量服务器自建（最可控）
+
+选机要点（免备案前提下离大陆最近、回程线路可控）：
+
+- 线路优先 **CN2 / BGP 优质回程**，晚高峰更稳；不要只看标称带宽。
+- 腾讯云 HK：入门型 2C2G 虽便宜，但官方明确提示「入门型不保障内地—香港跨境公网质量，可能较大延迟和丢包」；跨境要求高选**锐驰型**（200Mbps 无限流量）。阿里云 HK CN2/BGP 同档可作备选。
+- 配置下限 2C2G；Next standalone 进程内存上限在 PM2 配置中设为 512M，2G 内存留有余量。
 
 产物与配置：
 
@@ -127,18 +135,22 @@ npm run build
 mkdir -p /app/lifequest
 cp -r .next/standalone/* /app/lifequest/
 cp -r .next/static /app/lifequest/.next/static
-cp -r public /app/lifequest/ 2>/dev/null || true
+cp -r public /app/lifequest/
+# 先导出 7.5 环境变量（或写入 /app/lifequest/.env 后由进程加载）
 pm2 start deploy/ecosystem.config.cjs
+pm2 save && pm2 startup
 ```
 
 容器方式：
 
 ```bash
 docker build -t lifequest .
-docker run -d --name lifequest -p 3000:3000 --env-file .env.production lifequest
+docker run -d --name lifequest -p 3000:3000 --env-file .env.production --restart always lifequest
 ```
 
-### 7.5 运行时环境变量（任一平台都要配）
+HTTPS：Nginx 段见 `deploy/nginx.conf`，证书用 certbot 申请 Let's Encrypt；或改用 Caddy 自动签发续期。
+
+### 7.6 运行时环境变量（任一平台都要配）
 
 | 变量 | 值 |
 |---|---|
@@ -148,7 +160,7 @@ docker run -d --name lifequest -p 3000:3000 --env-file .env.production lifequest
 
 > `SUPABASE_DB_PASSWORD` 仅本地迁移脚本使用，不进生产运行时；AI_* 未配置时 AI 模块自动降级，不影响核心功能。
 
-### 7.6 域名与备案说明
+### 7.7 域名与备案说明
 
 - 境外主机（香港 / 海外）绑定自有域名**不强制 ICP 备案**；在 DNSPod 把 `@`、`www` 的 A 记录指向新主机 IP 即可，HTTPS 用 Let's Encrypt / 平台托管证书。
 - 若日后迁回大陆境内节点，绑定自有域名才必须完成 ICP 备案。
