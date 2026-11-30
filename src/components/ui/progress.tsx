@@ -24,17 +24,23 @@ export function Progress({ value, tone = "accent", size = "md", label, className
       {label && (
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="text-muted">{label}</span>
-          <span className="font-medium text-ink">{percent}%</span>
+          <span className="pixel-hud font-medium text-ink">{percent}%</span>
         </div>
       )}
       <div
-        className={cn("w-full overflow-hidden rounded-full bg-line/70", size === "sm" ? "h-1.5" : "h-2")}
+        className={cn(
+          "w-full overflow-hidden rounded-sm border-2 border-ink bg-ink/10",
+          size === "sm" ? "h-2.5" : "h-3.5",
+        )}
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className={cn("h-full rounded-full transition-all", barStyles[tone])} style={{ width: `${percent}%` }} />
+        <div
+          className={cn("h-full transition-all", barStyles[tone])}
+          style={{ width: `${percent}%` }}
+        />
       </div>
     </div>
   );

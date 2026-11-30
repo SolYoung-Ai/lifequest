@@ -12,10 +12,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<Variant, string> = {
-  primary: "bg-ink text-background hover:bg-ink-soft disabled:bg-muted",
-  accent: "bg-accent text-white hover:bg-[#c56a2e] disabled:bg-muted",
-  outline: "border border-line bg-surface text-ink hover:border-muted",
-  ghost: "text-ink hover:bg-line/60",
+  primary:
+    "border-ink bg-ink text-background hover:bg-ink-soft",
+  accent:
+    "border-ink bg-accent text-ink hover:bg-accent-soft",
+  outline:
+    "border-ink bg-surface text-ink hover:bg-accent-soft",
+  ghost:
+    "border-transparent text-ink hover:bg-ink/10",
 };
 
 const sizeStyles: Record<Size, string> = {
@@ -31,9 +35,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+          "inline-flex items-center justify-center gap-2 rounded-sm border-2 font-semibold transition-all",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
           "disabled:cursor-not-allowed disabled:opacity-60",
+          "active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+          variant !== "ghost" && "shadow-sm",
           variantStyles[variant],
           sizeStyles[size],
           className,

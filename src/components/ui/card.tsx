@@ -8,7 +8,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
-      className={cn("rounded-lg border border-line bg-surface shadow-card", className)}
+      className={cn("rounded-md border-2 border-ink bg-surface shadow-card", className)}
       {...props}
     >
       {children}
@@ -24,9 +24,9 @@ interface CardHeaderProps {
 
 export function CardHeader({ title, subtitle, action }: CardHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+    <div className="flex items-start justify-between gap-4 border-b-2 border-line px-5 py-4">
       <div>
-        <h3 className="text-sm font-semibold tracking-tight text-ink">{title}</h3>
+        <h3 className="text-sm font-bold tracking-tight text-ink">{title}</h3>
         {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
       </div>
       {action}

@@ -16,18 +16,39 @@
 
   body {
     @apply bg-background text-ink font-sans;
+    /* 复古像素点阵底纹 */
+    background-image:
+      linear-gradient(to right, rgba(23, 21, 18, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 21, 18, 0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
-  /* 克制的滚动条，贴合编辑气质 */
+  ::selection {
+    @apply bg-accent text-ink;
+  }
+
+  /* 像素风滚动条：方头、硬边 */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-line rounded-full;
+    @apply bg-ink border-2 border-background;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
+  }
+}
+
+@layer components {
+  /* 像素面板：黑边 + 块状硬投影 */
+  .pixel-panel {
+    @apply rounded-md border-2 border-ink bg-surface shadow-card;
+  }
+
+  /* HUD 等宽标签（等级 / 经验 / 编号） */
+  .pixel-hud {
+    @apply font-mono tracking-wider;
   }
 }
 
@@ -49,7 +70,7 @@
 }
 
 .animate-question-in {
-  animation: question-in 0.28s ease-out;
+  animation: question-in 0.28s steps(6, end);
 }
 
 /* TipTap 富文本基础排版 */

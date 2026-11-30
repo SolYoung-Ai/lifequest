@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { NAV_ITEMS } from "@/lib/navigation";
-import { cn } from "@/lib/utils";
 
 interface AppShellProps {
   children: ReactNode;
@@ -25,15 +24,15 @@ export function AppShell({ children, aside }: AppShellProps) {
   return (
     <div className="min-h-screen">
       {/* 桌面端侧边栏 */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-background lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r-2 border-ink lg:block">
         <Sidebar activePath={pathname} />
       </aside>
 
       {/* 移动端抽屉 */}
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink/30" onClick={() => setDrawerOpen(false)} aria-hidden />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-background shadow-pop">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawerOpen(false)} aria-hidden />
+          <aside className="absolute inset-y-0 left-0 w-64 border-r-2 border-ink shadow-pop">
             <Sidebar activePath={pathname} onNavigate={() => setDrawerOpen(false)} />
           </aside>
         </div>

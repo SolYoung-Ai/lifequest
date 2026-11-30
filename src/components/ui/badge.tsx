@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 type Tone = "accent" | "sage" | "bluegray" | "brown" | "muted" | "outline";
 
 const toneStyles: Record<Tone, string> = {
-  accent: "bg-accent-soft text-accent",
-  sage: "bg-[#E8EDE6] text-sage",
-  bluegray: "bg-[#E9EEF1] text-bluegray",
-  brown: "bg-[#F0E9DD] text-brown",
-  muted: "bg-line/70 text-muted",
-  outline: "border border-line text-muted",
+  accent: "bg-accent text-ink",
+  sage: "bg-sage/15 text-sage",
+  bluegray: "bg-bluegray/15 text-bluegray",
+  brown: "bg-brown/15 text-brown",
+  muted: "bg-ink/10 text-ink-soft",
+  outline: "border-ink text-muted bg-transparent",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -20,7 +20,7 @@ export function Badge({ tone = "muted", className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-sm border-2 border-ink px-2 py-0.5 text-xs font-semibold",
         toneStyles[tone],
         className,
       )}

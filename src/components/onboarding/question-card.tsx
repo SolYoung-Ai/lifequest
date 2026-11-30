@@ -26,30 +26,40 @@ export function QuestionCard({
       ? ((value as { text?: string }).text ?? "")
       : "";
 
+  const optionBase =
+    "w-full rounded-sm border-2 px-4 py-3 text-left text-sm transition-all";
+  const optionIdle = "border-ink bg-surface text-ink-soft hover:border-accent";
+  const optionActive = "border-ink bg-accent-soft text-ink shadow-sm";
+
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
-          {question.prompt}
-        </h2>
+        <h2 className="text-lg font-bold tracking-tight text-ink">{question.prompt}</h2>
         {question.hint && <p className="mt-1 text-xs text-muted">{question.hint}</p>}
       </div>
 
       {question.type === "single" && question.options && (
-        <div className="space-y-2">
-          {question.options.map((option) => (
+        <div className="space-y-2.5">
+          {question.options.map((option, i) => (
             <button
               key={option.value}
               type="button"
               disabled={disabled}
               onClick={() => onSingle(option.value)}
               className={cn(
-                "w-full rounded-md border px-4 py-3 text-left text-sm transition-colors",
-                selectedSingle === option.value
-                  ? "border-accent bg-accent-soft text-ink"
-                  : "border-line bg-surface text-ink-soft hover:border-muted",
+                optionBase,
+                "flex items-center gap-3",
+                selectedSingle === option.value ? optionActive : optionIdle,
               )}
             >
+              <span
+                className={cn(
+                  "pixel-hud flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border-2 border-ink text-xs font-bold",
+                  selectedSingle === option.value ? "bg-accent text-ink" : "bg-surface text-muted",
+                )}
+              >
+                {String.fromCharCode(65 + i)}
+              </span>
               {option.label}
             </button>
           ))}
@@ -57,8 +67,8 @@ export function QuestionCard({
       )}
 
       {question.type === "multi" && question.options && (
-        <div className="space-y-2">
-          {question.options.map((option) => {
+        <div className="space-y-2.5">
+          {question.options.map((option, i) => {
             const active = selectedMulti.includes(option.value);
             return (
               <button
@@ -72,12 +82,19 @@ export function QuestionCard({
                   onMulti(next);
                 }}
                 className={cn(
-                  "w-full rounded-md border px-4 py-3 text-left text-sm transition-colors",
-                  active
-                    ? "border-accent bg-accent-soft text-ink"
-                    : "border-line bg-surface text-ink-soft hover:border-muted",
+                  optionBase,
+                  "flex items-center gap-3",
+                  active ? optionActive : optionIdle,
                 )}
               >
+                <span
+                  className={cn(
+                    "pixel-hud flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border-2 border-ink text-xs font-bold",
+                    active ? "bg-accent text-ink" : "bg-surface text-muted",
+                  )}
+                >
+                  {String.fromCharCode(65 + i)}
+                </span>
                 {option.label}
               </button>
             );

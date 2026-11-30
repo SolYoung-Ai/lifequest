@@ -14,7 +14,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium text-ink-soft">
+          <label htmlFor={inputId} className="mb-1.5 block text-xs font-semibold text-ink-soft">
             {label}
           </label>
         )}
@@ -23,8 +23,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              "h-10 w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-muted",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
+              "h-10 w-full rounded-sm border-2 border-ink bg-surface px-3 text-sm text-ink placeholder:text-muted",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
               error ? "border-accent" : "border-line",
               trailing ? "pr-10" : undefined,
               className,

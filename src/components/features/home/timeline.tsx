@@ -26,7 +26,7 @@ export function Timeline({ events }: TimelineProps) {
           <ol className="relative space-y-4 border-l border-line pl-4">
             {events.map((item) => (
               <li key={item.id} className="relative">
-                <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-accent" />
+                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 border-2 border-ink bg-accent" />
                 <p className="text-sm text-ink">{item.title}</p>
                 {item.reflection && <p className="mt-0.5 text-xs text-muted">{item.reflection}</p>}
                 <p className="mt-0.5 text-[11px] text-muted">

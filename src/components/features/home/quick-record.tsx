@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ListChecks, Archive, Target, GitBranch, Plus } from "lucide-react";
+import { ListChecks, Archive, Target, GitBranch } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 
 const ENTRIES = [
@@ -19,11 +19,12 @@ export function QuickRecord() {
             <Link
               key={entry.href}
               href={entry.href}
-              className="flex flex-col items-center gap-1.5 rounded-md border border-line bg-background px-3 py-4 text-center transition-colors hover:border-accent/40 hover:bg-accent-soft/40"
+              className="flex flex-col items-center gap-1.5 rounded-sm border-2 border-ink bg-background px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft active:translate-y-0"
             >
-              <entry.icon className="h-5 w-5 text-accent" />
-              <span className="text-sm text-ink">{entry.label}</span>
-              <Plus className="h-3 w-3 text-muted" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-sm border-2 border-ink bg-surface">
+                <entry.icon className="h-5 w-5 text-accent" />
+              </span>
+              <span className="text-sm font-semibold text-ink">{entry.label}</span>
             </Link>
           ))}
         </div>

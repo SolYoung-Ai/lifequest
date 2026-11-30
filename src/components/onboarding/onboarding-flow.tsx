@@ -76,9 +76,9 @@ export function OnboardingFlow() {
   }, []);
 
   const currentQuestion = QUESTION_MAP[sequence[step]];
-  const answeredCount = Object.keys(answers).length;
+  // 进度按当前题号位置计算，与顶部「第 n / 总数 题」口径一致；末题满格。
   const percent = sequence.length
-    ? Math.round((answeredCount / sequence.length) * 100)
+    ? Math.round(((step + 1) / sequence.length) * 100)
     : 0;
 
   const persist = useCallback((key: string, value: AnswerValue) => {
@@ -214,10 +214,12 @@ export function OnboardingFlow() {
         {phase === "questions" && currentQuestion && (
           <>
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-muted">
-                <span>{DIMENSION_LABEL[currentQuestion.dimension]}</span>
-                <span>
-                  第 {step + 1} / {sequence.length} 题
+              <div className="flex items-center justify-between">
+                <span className="rounded-sm border-2 border-ink bg-surface px-2 py-0.5 text-xs font-semibold text-ink-soft">
+                  {DIMENSION_LABEL[currentQuestion.dimension]}
+                </span>
+                <span className="pixel-hud text-xs text-muted">
+                  {step + 1} / {sequence.length}
                 </span>
               </div>
               <Progress value={percent} tone="accent" />

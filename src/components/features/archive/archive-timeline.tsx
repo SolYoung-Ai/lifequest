@@ -156,7 +156,7 @@ export function ArchiveTimeline({ board }: ArchiveTimelineProps) {
                     <ol className="relative space-y-4 border-l border-line pl-4">
                       {events.map((event) => (
                         <li key={event.id} className="relative">
-                          <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-accent" />
+                          <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 border-2 border-ink bg-accent" />
                           <div className="rounded-lg border border-line bg-surface p-4">
                             <div className="flex items-start justify-between gap-2">
                               <h3 className="text-sm font-semibold tracking-tight text-ink">{event.title}</h3>
