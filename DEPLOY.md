@@ -110,10 +110,15 @@ Zeabur 官方公告：2026/12/1 起共享集群服务暂停、专用服务器按
 
 > 仅做大陆可达性探路：先拿平台二级域名实测，稳定再谈绑域名；免费档会休眠，不保证生产稳定。均**无香港节点**，仍跨国际骨干，与 Vercel 同一条风险链路。
 
-**首选 Render（新加坡，免费档，公共仓库直连）**
+**首选 Render（新加坡，免费档，公共仓库直连）——已落地探路**
 
-- 前置：本机已装 Render CLI（`brew install render`）；登录用 `render login`（浏览器授权），或在 Dashboard → Account Settings → API Keys 生成 `rnd_` 开头的 API Key，导出 `RENDER_API_KEY` 供非交互调用。
-- 部署（仓库已是 PUBLIC，CLI 直连 GitHub 即可；运行时用仓库根目录的 `Dockerfile`）：
+- 前置：本机已装 Render CLI（`brew install render`）；登录用 `render login`（浏览器授权），或在 Dashboard → Account Settings → API Keys 生成 `rnd_` 开头的 API Key，导出 `RENDER_API_KEY` 供非交互调用。CLI 调用需走本机代理（直连 DNS 解析 api.render.com 超时）。
+- 已创建服务：
+  - 服务 ID `srv-dc6ortp5efls73ad3390`，控制台 https://dashboard.render.com/web/srv-dc6ortp5efls73ad3390
+  - 临时地址 `https://lifequest-p20f.onrender.com`；区域 `singapore`；套餐 `free`；运行时 `node`；分支 `main`；自动部署 `commit`。
+  - Build Command：`npm install && npm run build`；Start Command：`npm run start`。
+  - 运行时变量已在服务 Variables 配置（`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`NEXT_PUBLIC_SITE_URL`）。
+- 复现创建（仓库已是 PUBLIC，CLI 直连 GitHub）：
 
 ```bash
 render services create \
@@ -121,17 +126,23 @@ render services create \
   --type web_service \
   --repo https://github.com/SolYoung-Ai/lifequest.git \
   --branch main \
-  --runtime docker \
+  --runtime node \
   --region singapore \
   --plan free \
+  --build-command "npm install && npm run build" \
+  --start-command "npm run start" \
   --auto-deploy \
   --env-var NEXT_PUBLIC_SITE_URL=https://lifex.ink \
   --confirm -o json
 ```
 
-- 敏感两项（`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`）在服务的 **Variables** 页填写，不要写进命令行历史或仓库。
-- 免费实例 15 分钟无流量休眠、冷启动约 1 分钟；拿到 `*.onrender.com` 地址后，先唤醒一次再从大陆直连实测（不带本机代理 curl）。
-- 区域/套餐枚举以 `render services create` 与控制台实际可选项为准。
+> 注意：构建命令不能用 `npm ci`。本机生成的 `package-lock.json` 只含 macOS 平台的 sharp 可选二进制，Linux 上 `npm ci` 会因缺 `@img/sharp-linuxmusl-x64` 等可选包严格报错；改用 `npm install` 在构建期补齐即可。`Dockerfile` 的依赖阶段同样已改为 `npm install`。
+
+**探路实测（杭州本机，关闭本机代理直连）**
+
+- 首页 10/10 返回 200，总耗时 0.82–3.44s（连接 0.15–1.16s，TLS 0.30–1.90s）；`/login` 200（1.10s），`/app` 307 跳登录（1.64s）；首页标题与渲染正常。
+- 对照：同网络 GitHub Pages 5/5 通（0.9–1.3s），Vercel `76.76.21.21` 5/5 全超时。Render 边缘经 Cloudflare CDN（`216.24.57.16/18`），大陆直连可达，但延迟偏高、有抖动；单地点样本不能代表全国运营商。
+- 免费实例 15 分钟无流量休眠、冷启动约 1 分钟；首次访问可能偏慢。
 
 **备选**：Railway（亚太仅新加坡；Free $1/月额度、5–10 分钟休眠，免费档无自定义域名，30 天 $5 试用）；Fly.io（新加坡，无免费档）。
 
@@ -153,7 +164,7 @@ render services create \
 
 ```bash
 git pull
-npm ci
+npm install
 npm run build
 mkdir -p /app/lifequest
 cp -r .next/standalone/* /app/lifequest/

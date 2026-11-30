@@ -6,7 +6,9 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# 用 npm install：lockfile 仅记录了 macOS 平台的 sharp 可选二进制，
+# npm ci 在 Linux 上会因缺 @img/sharp-linuxmusl-x64 等可选包而严格报错。
+RUN npm install
 
 # ---- 构建 ----
 FROM node:22-alpine AS build
