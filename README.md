@@ -2,7 +2,7 @@
 
 **Personal Life Operating System** — 帮助用户认识自己、规划人生、发展技能、完成挑战、记录经历并积累人生经验的个人操作系统。
 
-> **阶段 4B 已完成**：SKILLS 技能树系统（XYFlow 可视化、成长记录、父子与前置关系）；阶段 4A 完成 HOME 控制台与 PLAN 四级目标，阶段 3 完成人生初始化引导，阶段 2 落地认证 / 迁移 / RLS / 私有桶，阶段 1 提供前端骨架与设计系统。其余模块仍为占位原型。
+> **阶段 4C 已完成**：QUESTS 任务系统、ACHIEVEMENTS 成就系统与统一 XP 经验体系（五类任务、单事务完成流程、经验流水、预设 / 自定义成就）；阶段 4B 完成 SKILLS 技能树，阶段 4A 完成 HOME 控制台与 PLAN 四级目标，阶段 3 完成人生初始化引导，阶段 2 落地认证 / 迁移 / RLS / 私有桶，阶段 1 提供前端骨架与设计系统。其余模块仍为占位原型。
 
 ## 技术栈
 
@@ -51,8 +51,8 @@ npm run start
 | `/app/profile` | PROFILE | 个人档案（占位） |
 | `/app/plan` | PLAN | 四级目标：愿景 → 长期 → 里程碑 → 行动，支持创建 / 编辑 / 删除 / 关联与真实进度 |
 | `/app/skills` | SKILLS | XYFlow 技能树：节点 / 连线 / 折叠 / 拖拽缩放、详情面板、成长记录、父子与前置关系 |
-| `/app/quests` | QUESTS | 任务系统（占位） |
-| `/app/achievements` | ACHIEVEMENTS | 成就系统（占位） |
+| `/app/quests` | QUESTS | 五类任务：主线 / 支线 / 日常 / 限时挑战 / 人生 Boss；创建编辑删除、完成凭证、单事务完成流程 |
+| `/app/achievements` | ACHIEVEMENTS | 成就墙：预设与自定义成就、稀有度、解锁时间、图片、关联事件；最近经验流水 |
 | `/app/guides` | GUIDES | 人生攻略（占位） |
 | `/app/archive` | ARCHIVE | 人生存档（占位） |
 | `/app/insights` | INSIGHTS | 人生洞察（占位） |
