@@ -106,11 +106,34 @@ Vercel 会自动签发 TLS 证书（通常几分钟）。
 
 Zeabur 官方公告：2026/12/1 起共享集群服务暂停、专用服务器按到期日陆续关闭，**2026/12/31 全部停止运营**，且已停止新购服务器与域名。本项目未在 Zeabur 上创建过资源，无需迁移备份；不要再选用该平台。
 
-### 7.4 路线 A（备选探路）：海外托管平台·新加坡 / 东京节点
+### 7.4 路线 A（备选探路）：海外托管平台·新加坡节点
 
-- 候选：Render（新加坡）、Railway（亚太仅新加坡）、Fly.io（新加坡）、Koyeb。均**无香港节点**，仍跨国际骨干，与 Vercel 同一条风险链路，大陆可达性必须部署后实测。
-- 免费/低价档：Render 免费实例 15 分钟无流量休眠、冷启动约 1 分钟；Railway Hobby $5/月含 $5 额度后按用量；Fly 无免费档。
-- 做法：先接 GitHub 仓库、用平台二级域名实测大陆直连；确认稳定后再绑定 `lifex.ink`。仅适合先探路，正式生产建议回到 7.5。
+> 仅做大陆可达性探路：先拿平台二级域名实测，稳定再谈绑域名；免费档会休眠，不保证生产稳定。均**无香港节点**，仍跨国际骨干，与 Vercel 同一条风险链路。
+
+**首选 Render（新加坡，免费档，公共仓库直连）**
+
+- 前置：本机已装 Render CLI（`brew install render`）；登录用 `render login`（浏览器授权），或在 Dashboard → Account Settings → API Keys 生成 `rnd_` 开头的 API Key，导出 `RENDER_API_KEY` 供非交互调用。
+- 部署（仓库已是 PUBLIC，CLI 直连 GitHub 即可；运行时用仓库根目录的 `Dockerfile`）：
+
+```bash
+render services create \
+  --name lifequest \
+  --type web_service \
+  --repo https://github.com/SolYoung-Ai/lifequest.git \
+  --branch main \
+  --runtime docker \
+  --region singapore \
+  --plan free \
+  --auto-deploy \
+  --env-var NEXT_PUBLIC_SITE_URL=https://lifex.ink \
+  --confirm -o json
+```
+
+- 敏感两项（`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`）在服务的 **Variables** 页填写，不要写进命令行历史或仓库。
+- 免费实例 15 分钟无流量休眠、冷启动约 1 分钟；拿到 `*.onrender.com` 地址后，先唤醒一次再从大陆直连实测（不带本机代理 curl）。
+- 区域/套餐枚举以 `render services create` 与控制台实际可选项为准。
+
+**备选**：Railway（亚太仅新加坡；Free $1/月额度、5–10 分钟休眠，免费档无自定义域名，30 天 $5 试用）；Fly.io（新加坡，无免费档）。
 
 ### 7.5 路线 B（推荐）：香港轻量服务器自建（最可控）
 
