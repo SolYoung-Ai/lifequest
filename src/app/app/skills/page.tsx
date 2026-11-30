@@ -1,6 +1,9 @@
-import { GitBranch } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getSkillBoard } from "@/server/skills/board";
+import { SkillTreeView } from "@/components/features/skills/skill-tree-view";
 
-export default function SkillsPage() {
-  return <ModulePage icon={GitBranch} title="技能树" description="技能节点、等级、经验与前置协同关系。" />;
+export default async function SkillsPage() {
+  const board = await getSkillBoard();
+  if (!board) redirect("/login");
+  return <SkillTreeView board={board} />;
 }
