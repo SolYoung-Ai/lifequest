@@ -1,6 +1,9 @@
-import { ListChecks } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getQuestBoard } from "@/server/quests/board";
+import { QuestBoard } from "@/components/features/quests/quest-board";
 
-export default function QuestsPage() {
-  return <ModulePage icon={ListChecks} title="任务" description="日常、周期与目标关联任务的状态与打卡。" />;
+export default async function QuestsPage() {
+  const board = await getQuestBoard();
+  if (!board) redirect("/login");
+  return <QuestBoard board={board} />;
 }

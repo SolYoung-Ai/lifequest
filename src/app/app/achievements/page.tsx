@@ -1,6 +1,10 @@
-import { Trophy } from "lucide-react";
-import { ModulePage } from "@/components/layout/module-page";
+import { redirect } from "next/navigation";
+import { getAchievementBoard, getRecentXPTransactions } from "@/server/achievements/board";
+import { AchievementWall } from "@/components/features/achievements/achievement-wall";
 
-export default function AchievementsPage() {
-  return <ModulePage icon={Trophy} title="成就" description="成就墙、解锁条件与来源记录。" />;
+export default async function AchievementsPage() {
+  const board = await getAchievementBoard();
+  if (!board) redirect("/login");
+  const transactions = await getRecentXPTransactions(20);
+  return <AchievementWall board={board} transactions={transactions} />;
 }
