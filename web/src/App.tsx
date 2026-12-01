@@ -1,20 +1,31 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useHashRoute, navigate } from "@/lib/router";
 import { AppShell, titleForRoute } from "@/components/layout/app-shell";
-import { HomeBoard } from "@/modules/home/home-board";
-import { ProfileBoard } from "@/modules/profile/profile-board";
-import { PlanBoard } from "@/modules/plan/plan-board";
-import { SkillsBoard } from "@/modules/skills/skills-board";
-import { QuestBoard } from "@/modules/quests/quest-board";
-import { AchievementsBoard } from "@/modules/achievements/achievements-board";
-import { GuidesBoard } from "@/modules/guides/guides-board";
-import { ArchiveBoard } from "@/modules/archive/archive-board";
-import { InsightsBoard } from "@/modules/insights/insights-board";
-import { AiBoard } from "@/modules/ai/ai-board";
-import { SettingsBoard } from "@/modules/settings/settings-board";
-import { OnboardingFlow } from "@/modules/onboarding/onboarding-flow";
 import { ModulePlaceholder } from "@/modules/placeholder";
 import { getOnboardingProgress } from "@/storage/services";
+
+const HomeBoard = lazy(() => import("@/modules/home/home-board").then((m) => ({ default: m.HomeBoard })));
+const ProfileBoard = lazy(() => import("@/modules/profile/profile-board").then((m) => ({ default: m.ProfileBoard })));
+const PlanBoard = lazy(() => import("@/modules/plan/plan-board").then((m) => ({ default: m.PlanBoard })));
+const SkillsBoard = lazy(() => import("@/modules/skills/skills-board").then((m) => ({ default: m.SkillsBoard })));
+const QuestBoard = lazy(() => import("@/modules/quests/quest-board").then((m) => ({ default: m.QuestBoard })));
+const AchievementsBoard = lazy(() => import("@/modules/achievements/achievements-board").then((m) => ({ default: m.AchievementsBoard })));
+const GuidesBoard = lazy(() => import("@/modules/guides/guides-board").then((m) => ({ default: m.GuidesBoard })));
+const ArchiveBoard = lazy(() => import("@/modules/archive/archive-board").then((m) => ({ default: m.ArchiveBoard })));
+const InsightsBoard = lazy(() => import("@/modules/insights/insights-board").then((m) => ({ default: m.InsightsBoard })));
+const AiBoard = lazy(() => import("@/modules/ai/ai-board").then((m) => ({ default: m.AiBoard })));
+const SettingsBoard = lazy(() => import("@/modules/settings/settings-board").then((m) => ({ default: m.SettingsBoard })));
+const OnboardingFlow = lazy(() =>
+  import("@/modules/onboarding/onboarding-flow").then((m) => ({ default: m.OnboardingFlow })),
+);
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[240px] items-center justify-center">
+      <p className="text-sm text-muted">加载中…</p>
+    </div>
+  );
+}
 
 export default function App() {
   const route = useHashRoute();
@@ -44,9 +55,12 @@ export default function App() {
     );
   }
 
-  // 未完成引导：首访进入初始化流程（含直接访问 #/onboarding）。
   if (gate === "open" || route === "/onboarding") {
-    return <OnboardingFlow onCompleted={handleOnCompleted} />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <OnboardingFlow onCompleted={handleOnCompleted} />
+      </Suspense>
+    );
   }
 
   let page: React.ReactNode;
@@ -90,7 +104,7 @@ export default function App() {
 
   return (
     <AppShell title={titleForRoute(route)}>
-      {page}
+      <Suspense fallback={<PageFallback />}>{page}</Suspense>
     </AppShell>
   );
 }
