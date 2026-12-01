@@ -1,5 +1,5 @@
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 
@@ -9,6 +9,7 @@
 
 # production
 /build
+web/dist
 
 # env
 .env
