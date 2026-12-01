@@ -3,7 +3,7 @@ import { clampPercent, cn } from "@/lib/utils";
 type Tone = "primary" | "muted" | "text" | "surface";
 
 const barStyles: Record<Tone, string> = {
-  primary: "bg-primary",
+  primary: "bg-gradient-to-r from-primary to-primary-bright",
   muted: "bg-muted",
   text: "bg-text",
   surface: "bg-surface-2",

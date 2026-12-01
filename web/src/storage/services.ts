@@ -1054,4 +1054,16 @@ export async function resetOnboarding(): Promise<void> {
   await db.onboarding.remove(ONBOARDING_SESSION_ID);
 }
 
+/** 跳过引导：不生成初始技能 / 目标，以默认档案直接进入应用。 */
+export async function skipOnboarding(): Promise<{ ok: boolean; error?: string }> {
+  const profile = await getProfile();
+  await db.profiles.put({
+    ...profile,
+    onboardingCompleted: true,
+    updatedAt: now(),
+  });
+  await db.onboarding.remove(ONBOARDING_SESSION_ID);
+  return { ok: true };
+}
+
 

@@ -30,7 +30,7 @@ export function SettingsBoard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `lifequest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `lifex-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }

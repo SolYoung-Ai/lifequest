@@ -40,3 +40,17 @@
     @apply font-mono tabular-nums;
   }
 }
+
+@layer components {
+  /* 可点击卡片：悬浮轻微上浮 + 荧光描边微光 */
+  .card-hover {
+    @apply transition-all duration-200 ease-out;
+  }
+  .card-hover:hover {
+    @apply -translate-y-0.5 border-primary/40;
+    box-shadow: 0 10px 28px -14px rgba(43, 213, 118, 0.45);
+  }
+  .card-hover:active {
+    @apply translate-y-0;
+  }
+}

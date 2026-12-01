@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * LIFEQUEST 设计令牌 —— 黑底荧光绿极简（pump 风 × 极简）。
+ * LifeX 设计令牌 —— 黑底荧光绿极简（pump 风 × 极简）。
  * 近黑底、深灰卡片、荧光绿强调、大圆角柔面、绿盈红亏。
  */
 const config: Config = {

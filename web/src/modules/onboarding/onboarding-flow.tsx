@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw, SkipForward } from "lucide-react";
 import { Button, Progress } from "@/components/ui";
 import { QuestionCard } from "./question-card";
 import { PreviewSummary } from "./preview-summary";
@@ -16,6 +16,7 @@ import {
   getOnboardingProgress,
   resetOnboarding,
   saveOnboardingProgress,
+  skipOnboarding,
 } from "@/storage/services";
 
 const DIMENSION_LABEL: Record<DimensionKey, string> = {
@@ -177,6 +178,21 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
     })();
   };
 
+  const handleSkipAll = () => {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    void (async () => {
+      const res = await skipOnboarding();
+      setPending(false);
+      if (res.ok) {
+        onCompleted();
+      } else {
+        setError(res.error ?? "跳过失败，请稍后重试。");
+      }
+    })();
+  };
+
   if (!loaded) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg">
@@ -188,15 +204,27 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
   return (
     <div className="min-h-screen bg-bg">
       <div className="mx-auto w-full max-w-2xl px-4 py-10">
-        <header className="mb-6 space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-text">
-            {phase === "questions" ? "人生初始化" : "档案预览"}
-          </h1>
-          <p className="text-xs text-muted">
-            {phase === "questions"
-              ? "几道题，帮助系统初步理解你"
-              : "确认前以下内容仅为草稿，可返回修改"}
-          </p>
+        <header className="mb-6 flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl font-bold tracking-tight text-text">
+              {phase === "questions" ? "人生初始化" : "档案预览"}
+            </h1>
+            <p className="text-xs text-muted">
+              {phase === "questions"
+                ? "几道题，帮助系统初步理解你（也可以跳过，先逛逛）"
+                : "确认前以下内容仅为草稿，可返回修改"}
+            </p>
+          </div>
+          {phase === "questions" && (
+            <button
+              type="button"
+              onClick={handleSkipAll}
+              disabled={pending}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-button px-2 py-1 text-xs text-muted transition-colors hover:text-text disabled:opacity-60"
+            >
+              <SkipForward className="h-3.5 w-3.5" /> 跳过引导，先逛逛
+            </button>
+          )}
         </header>
 
         <div className="space-y-6">

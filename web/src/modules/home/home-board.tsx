@@ -33,21 +33,25 @@ export function HomeBoard() {
   return (
     <div className="space-y-6">
       {/* 角色卡 */}
-      <Card>
+      <Card className="card-hover">
         <CardBody className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-card border border-primary/30 bg-primary/10">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary/80">Lv</span>
+              <span className="num text-2xl font-bold leading-none text-primary">{level}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold tracking-tight text-text">{profile.displayName}</h2>
                 {profile.personaTitle && <Badge tone="primary">{profile.personaTitle}</Badge>}
               </div>
               <p className="mt-1 text-xs text-muted">
-                Lv.{level} · 共 <span className="num">{profile.personaXp}</span> XP
+                共 <span className="num">{profile.personaXp}</span> XP · 距下一级还需{" "}
+                <span className="num">{100 - (profile.personaXp % 100)}</span> XP
               </p>
             </div>
-            <span className="num text-4xl font-bold text-primary">{level}</span>
           </div>
-          <Progress value={progress * 100} tone="primary" label={`距下一级还需 ${100 - (profile.personaXp % 100)} XP`} />
+          <Progress value={progress * 100} tone="primary" label="等级经验" />
         </CardBody>
       </Card>
 
@@ -55,7 +59,7 @@ export function HomeBoard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statCards.map((s) => (
           <button key={s.label} onClick={() => navigate(s.href)} className="text-left">
-            <Card className="transition-colors hover:border-primary/40">
+            <Card className="card-hover">
               <CardBody className="space-y-2">
                 <s.icon className="h-5 w-5 text-primary" />
                 <p className="num text-2xl font-bold text-text">{s.value}</p>

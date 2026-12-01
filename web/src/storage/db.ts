@@ -5,7 +5,7 @@
  * 不感知底层实现。所有记录统一带 `id` 主键。
  */
 
-const DB_NAME = "lifequest-local";
+const DB_NAME = "lifex-local";
 const DB_VERSION = 1;
 
 export const STORE_NAMES = [

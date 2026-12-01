@@ -37,7 +37,7 @@ export function AiBoard() {
     if (!isAiConfigured(cfg)) return;
 
     const nextMessages: AiMessage[] = [
-      { role: "system", content: "你是 LifeQuest 的人生规划助手，回答简洁、务实、鼓励行动。" },
+      { role: "system", content: "你是 LifeX 的人生规划助手，回答简洁、务实、鼓励行动。" },
       ...messages.map((m) => ({ role: m.role, content: m.content }) as AiMessage),
       { role: "user", content: text },
     ];
