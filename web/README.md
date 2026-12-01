@@ -49,12 +49,19 @@ npm run preview  # 本地预览生产构建
 | 方案 | 大陆可达 | 备注 |
 | --- | --- | --- |
 | Gitee Pages | 快 | 需实名认证；不支持自定义域名；免费版手动更新，自动部署需 Pages Pro |
-| GitHub Pages | 不稳 | 时通时断，不适合面向国内用户的公网入口 |
+| GitHub Pages | 不稳 | 时通时断；本项目当前免费托管于此，见下方说明 |
 | Vercel / Netlify / Cloudflare 免费档 | 慢或超时 | 大陆 DNS / 路由受限，已实测排除 |
 | 国内 OSS / COS 静态站 | 快、稳 | 默认 Bucket 域名访问 HTML 会被浏览器强制下载；绑自有域名需 ICP 备案 |
 | Tauri 桌面版 | 离线本机运行 | 阶段二落地，绕开所有托管与网络问题 |
 
 部署时把 `web/dist` 目录内容发布到托管的静态根目录即可。
+
+### 线上预览（GitHub Pages）
+
+- 地址：<https://solyoung-ai.github.io/lifequest/>
+- 部署方式：推送 `main` 分支后，仓库根 `.github/workflows/deploy-pages.yml` 自动在 `web/` 安装依赖、构建并发布到 GitHub Pages；无需本地上传产物。
+- 注意：GitHub Pages 大陆访问存在时通时断的可能；追求稳定离线使用请等待阶段二 Tauri 桌面版。
+
 
 
 ## 目录结构
