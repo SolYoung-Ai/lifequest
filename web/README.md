@@ -58,7 +58,7 @@ npm run preview  # 本地预览生产构建
 
 ### 线上预览（GitHub Pages）
 
-- 地址：<https://solyoung-ai.github.io/lifex/>
+- 地址：<https://lifex.ink/>（主域，HTTPS）；备援二级域 <https://solyoung-ai.github.io/lifex/>
 - 部署方式：推送 `main` 分支后，仓库根 `.github/workflows/deploy-pages.yml` 自动在 `web/` 安装依赖、构建并发布到 GitHub Pages；无需本地上传产物。
 - 注意：GitHub Pages 大陆访问存在时通时断的可能；追求稳定离线使用请等待阶段二 Tauri 桌面版。
 
