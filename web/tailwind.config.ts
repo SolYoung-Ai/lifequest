@@ -1,26 +1,32 @@
 import type { Config } from "tailwindcss";
 
 /**
- * LifeX 设计令牌 —— 黑底荧光绿极简（pump 风 × 极简）。
- * 近黑底、深灰卡片、荧光绿强调、大圆角柔面、绿盈红亏。
+ * LifeX 设计令牌 —— Modern Life Simulation
+ * 语义色全部走 CSS 变量（RGB 通道），由 globals.css 在深/浅主题间切换。
+ * 不使用廉价渐变、重玻璃拟态、霓虹发光或像素描边；数据可读性优先。
  */
 const config: Config = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#0d0d0f",
-        surface: "#161618",
-        "surface-2": "#1f1f22",
-        line: "#2a2a2e",
+        bg: "rgb(var(--bg) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        "surface-2": "rgb(var(--surface-2) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
         primary: {
-          DEFAULT: "#2bd576",
-          bright: "#3ddc84",
+          DEFAULT: "rgb(var(--primary) / <alpha-value>)",
+          bright: "rgb(var(--primary-bright) / <alpha-value>)",
         },
-        text: "#f2f2f3",
-        muted: "#9a9aa0",
-        up: "#2bd576",
-        down: "#ef4444",
+        forest: "rgb(var(--forest) / <alpha-value>)",
+        sand: "rgb(var(--sand) / <alpha-value>)",
+        mist: "rgb(var(--mist) / <alpha-value>)",
+        gold: "rgb(var(--gold) / <alpha-value>)",
+        text: "rgb(var(--text) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        "on-primary": "rgb(var(--on-primary) / <alpha-value>)",
+        up: "rgb(var(--up) / <alpha-value>)",
+        down: "rgb(var(--down) / <alpha-value>)",
       },
       fontFamily: {
         sans: [
@@ -35,11 +41,43 @@ const config: Config = {
         mono: ["ui-monospace", "SF Mono", "JetBrains Mono", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {
-        card: "14px",
+        card: "16px",
         button: "10px",
       },
+      boxShadow: {
+        card: "0 1px 2px rgb(var(--shadow) / 0.06), 0 10px 28px -14px rgb(var(--shadow) / 0.22)",
+        pop: "0 12px 40px -12px rgb(var(--shadow) / 0.35)",
+      },
       maxWidth: {
-        app: "1200px",
+        app: "1280px",
+      },
+      transitionTimingFunction: {
+        cozy: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "pop-in": {
+          from: { opacity: "0", transform: "scale(0.92)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "float-up": {
+          "0%": { opacity: "0", transform: "translateY(4px)" },
+          "15%": { opacity: "1" },
+          "100%": { opacity: "0", transform: "translateY(-18px)" },
+        },
+        "badge-glow": {
+          "0%, 100%": { transform: "scale(1)" },
+          "50%": { transform: "scale(1.06)" },
+        },
+      },
+      animation: {
+        "fade-up": "fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "pop-in": "pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "float-up": "float-up 1.4s ease-out both",
+        "badge-glow": "badge-glow 1.6s ease-in-out infinite",
       },
     },
   },

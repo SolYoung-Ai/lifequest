@@ -8,6 +8,7 @@ export function SettingsBoard() {
   const [settings, setSettings] = useState<AppSettings>({ aiBaseUrl: "", aiModel: "", aiApiKey: "" });
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [messageIsError, setMessageIsError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -40,11 +41,19 @@ export function SettingsBoard() {
     if (!file) return;
     try {
       const text = await file.text();
-      const data = JSON.parse(text) as Record<string, unknown[]>;
-      await importData(data);
+      const parsed: unknown = JSON.parse(text);
+      const confirmed = window.confirm("导入会清空并覆盖当前本机全部数据，建议先导出一份备份。确定继续？");
+      if (!confirmed) {
+        e.target.value = "";
+        return;
+      }
+      await importData(parsed);
       setMessage("导入完成，页面数据已恢复。");
-    } catch {
-      setMessage("导入失败：文件格式不正确。");
+      setMessageIsError(false);
+    } catch (err) {
+      const reason = err instanceof Error && err.message ? err.message : "文件格式不正确";
+      setMessage(`导入失败：${reason}`);
+      setMessageIsError(true);
     } finally {
       e.target.value = "";
     }
@@ -105,7 +114,9 @@ export function SettingsBoard() {
             </Button>
             <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={handleImportFile} />
           </div>
-          {message && <p className="text-xs text-muted">{message}</p>}
+          {message && (
+            <p className={`text-xs ${messageIsError ? "text-down" : "text-up"}`}>{message}</p>
+          )}
         </CardBody>
       </Card>
 

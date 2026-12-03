@@ -52,7 +52,7 @@ export function QuestionCard({
                 className={cn(
                   "num flex h-6 w-6 shrink-0 items-center justify-center rounded-button border text-xs font-bold",
                   selectedSingle === option.value
-                    ? "border-primary bg-primary text-bg"
+                    ? "border-primary bg-primary text-on-primary"
                     : "border-line bg-surface text-muted",
                 )}
               >
@@ -84,7 +84,7 @@ export function QuestionCard({
                 <span
                   className={cn(
                     "num flex h-6 w-6 shrink-0 items-center justify-center rounded-button border text-xs font-bold",
-                    active ? "border-primary bg-primary text-bg" : "border-line bg-surface text-muted",
+                    active ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-muted",
                   )}
                 >
                   {String.fromCharCode(65 + i)}

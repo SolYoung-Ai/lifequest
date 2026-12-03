@@ -19,8 +19,10 @@ import {
   PRIORITY_LABEL,
   type QuestDTO,
 } from "@/lib/quests/domain";
-import { listQuests, removeQuest, abandonQuest, completeQuest } from "@/storage/services";
+import { listQuests, removeQuest, abandonQuest, completeQuest, getProfile } from "@/storage/services";
 import { Button, Badge, EmptyState, Dialog } from "@/components/ui";
+import { useGameFeedback } from "@/components/game";
+import { PRESET_ACHIEVEMENTS } from "@/lib/achievements/domain";
 import { QuestFormDialog } from "./quest-form-dialog";
 import type { QuestRecord } from "@/storage/db";
 
@@ -46,6 +48,7 @@ export function QuestBoard() {
   const [evidence, setEvidence] = useState("");
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const { reward } = useGameFeedback();
 
   async function reload() {
     const rows = await listQuests();
@@ -90,10 +93,21 @@ export function QuestBoard() {
   async function handleComplete() {
     if (!completing) return;
     try {
+      const before = await getProfile();
       const result = await completeQuest(completing.id, evidence);
       setCompleting(null);
       setEvidence("");
-      const unlocked = result.newUnlocked ?? [];
+      const unlocked = (result.newUnlocked ?? [])
+        .map((code) => PRESET_ACHIEVEMENTS.find((p) => p.code === code))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+        .map((p) => ({ title: p.title, description: p.description }));
+      reward({
+        xp: result.alreadyDone ? 0 : result.xp,
+        level: result.level,
+        xpBalance: result.balance,
+        leveledUp: result.level > before.personaLevel,
+        unlocked,
+      });
       setFeedback(
         result.alreadyDone
           ? "该任务此前已完成，没有重复发放经验。"
@@ -140,7 +154,7 @@ export function QuestBoard() {
             className={
               "rounded-full border px-3 py-1.5 text-xs transition-colors " +
               (filter === tab.key
-                ? "border-primary bg-primary text-bg"
+                ? "border-primary bg-primary text-on-primary"
                 : "border-line bg-surface text-muted hover:text-text")
             }
           >

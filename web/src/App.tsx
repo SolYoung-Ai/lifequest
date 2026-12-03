@@ -12,9 +12,14 @@ const QuestBoard = lazy(() => import("@/modules/quests/quest-board").then((m) =>
 const AchievementsBoard = lazy(() => import("@/modules/achievements/achievements-board").then((m) => ({ default: m.AchievementsBoard })));
 const GuidesBoard = lazy(() => import("@/modules/guides/guides-board").then((m) => ({ default: m.GuidesBoard })));
 const ArchiveBoard = lazy(() => import("@/modules/archive/archive-board").then((m) => ({ default: m.ArchiveBoard })));
+const JourneyBoard = lazy(() => import("@/modules/journey/journey-board").then((m) => ({ default: m.JourneyBoard })));
 const InsightsBoard = lazy(() => import("@/modules/insights/insights-board").then((m) => ({ default: m.InsightsBoard })));
+const WorldBoard = lazy(() => import("@/modules/world/world-board").then((m) => ({ default: m.WorldBoard })));
 const AiBoard = lazy(() => import("@/modules/ai/ai-board").then((m) => ({ default: m.AiBoard })));
 const SettingsBoard = lazy(() => import("@/modules/settings/settings-board").then((m) => ({ default: m.SettingsBoard })));
+const WalletBoard = lazy(() => import("@/modules/wallet/wallet-board").then((m) => ({ default: m.WalletBoard })));
+const InventoryBoard = lazy(() => import("@/modules/inventory/inventory-board").then((m) => ({ default: m.InventoryBoard })));
+const ShopBoard = lazy(() => import("@/modules/shop/shop-board").then((m) => ({ default: m.ShopBoard })));
 const OnboardingFlow = lazy(() =>
   import("@/modules/onboarding/onboarding-flow").then((m) => ({ default: m.OnboardingFlow })),
 );
@@ -89,6 +94,12 @@ export default function App() {
     case "/archive":
       page = <ArchiveBoard />;
       break;
+    case "/journey":
+      page = <JourneyBoard />;
+      break;
+    case "/world":
+      page = <WorldBoard />;
+      break;
     case "/insights":
       page = <InsightsBoard />;
       break;
@@ -97,6 +108,15 @@ export default function App() {
       break;
     case "/settings":
       page = <SettingsBoard />;
+      break;
+    case "/wallet":
+      page = <WalletBoard />;
+      break;
+    case "/inventory":
+      page = <InventoryBoard />;
+      break;
+    case "/shop":
+      page = <ShopBoard />;
       break;
     default:
       page = <ModulePlaceholder title={titleForRoute(route)} />;

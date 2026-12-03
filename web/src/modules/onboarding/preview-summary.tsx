@@ -39,7 +39,7 @@ export function PreviewSummary({ draft }: PreviewSummaryProps) {
       <Card>
         <CardBody className="space-y-3">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-primary text-lg font-bold text-bg">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-primary text-lg font-bold text-on-primary">
               {initial}
             </div>
             <div className="min-w-0">

@@ -2,9 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ————————————————————————————————————————————————
+   设计令牌：深 / 浅双主题（RGB 通道，供 Tailwind alpha 计算）
+   ———————————————————————————————————————————————— */
 @layer base {
-  :root {
+  :root,
+  :root[data-theme="dark"] {
     color-scheme: dark;
+    --bg: 23 26 24; /* Charcoal #171A18 */
+    --surface: 32 35 31;
+    --surface-2: 42 45 40;
+    --line: 56 60 54;
+    --text: 244 241 232; /* Warm White #F4F1E8 */
+    --muted: 167 171 158;
+    --primary: 232 138 67; /* Orange #E88A43 */
+    --primary-bright: 240 160 99;
+    --forest: 117 139 112; /* Forest Green #758B70 */
+    --sand: 184 168 141; /* Sand #B8A88D */
+    --mist: 217 215 207; /* Mist Grey #D9D7CF */
+    --gold: 229 199 125; /* Gold #E5C77D */
+    --up: 138 166 131;
+    --down: 224 122 99;
+    --on-primary: 23 26 24;
+    --shadow: 0 0 0;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: 244 241 232; /* Warm White #F4F1E8 */
+    --surface: 251 249 243;
+    --surface-2: 237 231 217;
+    --line: 217 210 194;
+    --text: 23 26 24; /* Charcoal #171A18 */
+    --muted: 110 113 102;
+    --primary: 217 119 54;
+    --primary-bright: 232 138 67;
+    --forest: 95 119 91;
+    --sand: 184 168 141;
+    --mist: 217 215 207;
+    --gold: 201 164 78;
+    --up: 95 119 91;
+    --down: 194 91 73;
+    --on-primary: 244 241 232;
+    --shadow: 23 26 24;
   }
 
   html {
@@ -14,10 +54,11 @@
 
   body {
     @apply bg-bg text-text font-sans;
+    background-attachment: fixed;
   }
 
   ::selection {
-    @apply bg-primary/30 text-text;
+    @apply bg-primary/25 text-text;
   }
 
   ::-webkit-scrollbar {
@@ -39,18 +80,36 @@
   .num {
     @apply font-mono tabular-nums;
   }
+  /* 细滚动容器：隐藏横向滚动条但保留滚动 */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 @layer components {
-  /* 可点击卡片：悬浮轻微上浮 + 荧光描边微光 */
   .card-hover {
-    @apply transition-all duration-200 ease-out;
+    @apply transition-all duration-200 ease-cozy;
   }
   .card-hover:hover {
-    @apply -translate-y-0.5 border-primary/40;
-    box-shadow: 0 10px 28px -14px rgba(43, 213, 118, 0.45);
+    @apply -translate-y-0.5 border-primary/40 shadow-card;
   }
   .card-hover:active {
     @apply translate-y-0;
+  }
+}
+
+/* 尊重减弱动效偏好：关闭所有装饰性动画与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

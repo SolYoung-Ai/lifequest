@@ -43,6 +43,10 @@ export const RECORD_TYPE_LABEL: Record<string, string> = {
 export const RECORD_TYPES = ["gain", "review", "reset"] as const;
 export type RecordType = (typeof RECORD_TYPES)[number];
 
+/** 技能七大类目。 */
+export const SKILL_CATEGORIES = ["学习", "创造", "事业", "财富", "健康", "社交", "自定义"] as const;
+export type SkillCategory = (typeof SKILL_CATEGORIES)[number];
+
 /** 表单入参（创建 / 编辑共用）。 */
 export interface SkillFormInput {
   name: string;

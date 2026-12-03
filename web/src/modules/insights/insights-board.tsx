@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { Lightbulb, Target, GitBranch, ListChecks, Archive, Trophy } from "lucide-react";
-import { getInsightsBoard } from "@/storage/services";
-import type { InsightsBoardDTO } from "@/lib/insights/domain";
+import { Lightbulb, Target, GitBranch, ListChecks, Archive, Trophy, CalendarRange } from "lucide-react";
+import { getInsightsBoard, getYearlyReview } from "@/storage/services";
+import type { InsightsBoardDTO, YearReviewDTO } from "@/lib/insights/domain";
 import { Card, CardBody, Badge, EmptyState, Progress } from "@/components/ui";
 
 export function InsightsBoard() {
   const [board, setBoard] = useState<InsightsBoardDTO | null>(null);
+  const [review, setReview] = useState<YearReviewDTO | null>(null);
 
   useEffect(() => {
     void getInsightsBoard().then(setBoard);
+    void getYearlyReview(new Date().getFullYear()).then(setReview);
   }, []);
 
   if (!board) return null;
@@ -137,7 +139,58 @@ export function InsightsBoard() {
         <Badge tone="muted">已归档 {stats.goalsArchived}</Badge>
         <Badge tone="outline">放弃任务 {stats.questAbandoned}</Badge>
       </div>
+
+      {review && <YearReviewBlock review={review} />}
     </div>
+  );
+}
+
+function YearReviewBlock({ review }: { review: YearReviewDTO }) {
+  const fmtMoney = (v: number | null) => (v === null ? "—" : `${v.toLocaleString()} ${review.currency ?? ""}`.trim());
+  const fmtNum = (v: number | null) => (v === null ? "—" : String(v));
+
+  const rows = [
+    { label: "完成任务", value: String(review.questsDone) },
+    { label: "获得经验", value: fmtNum(review.xpTotal) },
+    { label: "获得金币", value: fmtNum(review.goldEarned) },
+    { label: "技能数量", value: String(review.skillCount) },
+    { label: "成就解锁", value: String(review.achievementsUnlocked) },
+    { label: "人生事件", value: String(review.lifeEvents) },
+    { label: "目标达成", value: String(review.goalsAchieved) },
+    { label: "进行中目标", value: String(review.goalsActive) },
+    { label: "收入合计", value: fmtMoney(review.incomeTotal) },
+    { label: "支出合计", value: fmtMoney(review.expenseTotal) },
+  ];
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-text">
+          <CalendarRange className="h-4 w-4 text-primary" /> 年度人生回顾
+        </h3>
+        <span className="text-xs text-muted">统计范围：{review.period.year} 自然年</span>
+      </div>
+      <CardBody className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {rows.map((r) => (
+            <div key={r.label} className="space-y-1 rounded-card bg-surface-2 px-3 py-2.5">
+              <p className="num text-lg font-bold text-text">{r.value}</p>
+              <p className="text-xs text-muted">{r.label}</p>
+            </div>
+          ))}
+        </div>
+        {review.skillGrowth.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {review.skillGrowth.map((s) => (
+              <Badge key={s.skillId} tone="outline">{s.name}</Badge>
+            ))}
+          </div>
+        )}
+        {!review.hasFinance && (
+          <p className="text-xs text-muted">暂无财务记录，收入与支出留空待补，不做估算。</p>
+        )}
+      </CardBody>
+    </Card>
   );
 }
 

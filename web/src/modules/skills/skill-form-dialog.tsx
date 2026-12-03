@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Dialog, Button, Input } from "@/components/ui";
 import {
   SKILL_STATES,
+  SKILL_CATEGORIES,
   STATE_LABEL,
   type SkillFormInput,
   type SkillDTO,
   type SkillState,
+  type SkillCategory,
 } from "@/lib/skills/domain";
 import { createSkill, updateSkill } from "@/storage/services";
 
@@ -115,7 +117,18 @@ export function SkillFormDialog({ open, onClose, editing, parent, skills, onSave
         <Input label="技能名称" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="例如：视频剪辑" />
 
         <div className="grid grid-cols-2 gap-3">
-          <Input label="分类" value={form.category} onChange={(e) => set("category", e.target.value)} placeholder="例如：创作" />
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold text-muted">分类</span>
+            <select
+              className="h-10 w-full rounded-button border border-line bg-surface-2 px-3 text-sm text-text"
+              value={SKILL_CATEGORIES.includes(form.category as SkillCategory) ? form.category : "自定义"}
+              onChange={(e) => set("category", e.target.value)}
+            >
+              {SKILL_CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-muted">状态</span>
             <select
