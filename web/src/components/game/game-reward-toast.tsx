@@ -15,9 +15,9 @@ const kindIcon = {
 };
 
 const kindText = {
-  xp: "text-up",
-  gold: "text-gold",
-  achievement: "text-primary",
+  xp: "text-text",
+  gold: "text-text",
+  achievement: "text-text",
 };
 
 /** 奖励浮动提示：EXP / GOLD / 成就；自动上浮淡出，受 reduced-motion 约束。 */
@@ -30,7 +30,7 @@ export function GameRewardToast({ toasts }: { toasts: RewardToast[] }) {
         return (
           <div
             key={toast.id}
-            className="flex animate-float-up items-center gap-2 rounded-card border border-line bg-surface px-3.5 py-2.5 shadow-pop"
+            className="glass-card flex animate-float-up items-center gap-2 px-3.5 py-2.5 shadow-pop"
           >
             <Icon className={cn("h-4 w-4", kindText[toast.kind])} />
             <span className="text-sm font-medium text-text">{toast.label}</span>

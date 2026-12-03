@@ -24,7 +24,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             className={cn(
               "h-10 w-full rounded-button border bg-surface-2 px-3 text-sm text-text placeholder:text-muted",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               error ? "border-down" : "border-line",
               trailing ? "pr-10" : undefined,
               className,

@@ -13,9 +13,9 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const tierRing: Record<AchievementTier, string> = {
-  bronze: "border-sand/40 bg-sand/10 text-sand",
-  silver: "border-mist/40 bg-mist/10 text-mist",
-  gold: "border-gold/40 bg-gold/10 text-gold",
+  bronze: "border-line bg-surface-2 text-muted",
+  silver: "border-line bg-surface-2 text-text",
+  gold: "border-line bg-muted/20 text-text",
   platinum: "border-primary/40 bg-primary/10 text-primary",
 };
 

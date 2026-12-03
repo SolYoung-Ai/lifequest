@@ -12,10 +12,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-bright",
-  soft: "bg-primary/15 text-primary hover:bg-primary/25",
-  outline: "border border-line bg-surface text-text hover:bg-surface-2",
-  ghost: "border-transparent text-muted hover:bg-surface-2",
+  primary: "bg-primary text-on-primary hover:bg-primary-bright shadow-card",
+  soft: "bg-surface-2 text-text hover:bg-line/30",
+  outline: "border border-line bg-transparent text-text hover:bg-surface-2",
+  ghost: "border-transparent text-muted hover:bg-surface-2 hover:text-text",
 };
 
 const sizeStyles: Record<Size, string> = {
@@ -32,8 +32,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-button font-semibold transition-all",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-          "active:scale-[0.98]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+          "active:scale-[0.97]",
           "disabled:cursor-not-allowed disabled:opacity-60",
           variantStyles[variant],
           sizeStyles[size],

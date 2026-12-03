@@ -300,7 +300,7 @@ export function HomeBoard() {
         <Card>
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h3 className="flex items-center gap-2 text-sm font-bold text-text">
-              <Trophy className="h-4 w-4 text-gold" /> 最近成就
+              <Trophy className="h-4 w-4 text-muted" /> 最近成就
             </h3>
             <button onClick={() => navigate("#/achievements")} className="inline-flex items-center gap-1 text-xs text-muted hover:text-text">
               全部 <ChevronRight className="h-3 w-3" />

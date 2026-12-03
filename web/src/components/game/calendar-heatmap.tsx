@@ -49,10 +49,10 @@ export function CalendarHeatmap({ dates, weeks = 18, className }: CalendarHeatma
     count === 0
       ? "bg-surface-2"
       : count === 1
-        ? "bg-forest/30"
+        ? "bg-muted/30"
         : count === 2
-          ? "bg-forest/60"
-          : "bg-forest";
+          ? "bg-muted/60"
+          : "bg-muted";
 
   return (
     <div className={cn("overflow-x-auto no-scrollbar", className)}>

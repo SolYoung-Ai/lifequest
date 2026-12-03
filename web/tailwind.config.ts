@@ -41,12 +41,12 @@ const config: Config = {
         mono: ["ui-monospace", "SF Mono", "JetBrains Mono", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {
-        card: "16px",
-        button: "10px",
+        card: "18px",
+        button: "12px",
       },
       boxShadow: {
-        card: "0 1px 2px rgb(var(--shadow) / 0.06), 0 10px 28px -14px rgb(var(--shadow) / 0.22)",
-        pop: "0 12px 40px -12px rgb(var(--shadow) / 0.35)",
+        card: "0 1px 2px rgb(var(--shadow) / 0.05), 0 8px 24px -12px rgb(var(--shadow) / 0.18)",
+        pop: "0 12px 36px -12px rgb(var(--shadow) / 0.28)",
       },
       maxWidth: {
         app: "1280px",

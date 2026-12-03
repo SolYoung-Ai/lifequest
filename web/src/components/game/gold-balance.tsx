@@ -21,7 +21,7 @@ export function GoldBalance({ amount, className, size = "md" }: GoldBalanceProps
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <Coins className={cn("text-gold", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")} />
+      <Coins className={cn("text-text", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")} />
       <span className={cn("num font-bold text-text", size === "sm" ? "text-xs" : "text-base")}>
         {amount.toLocaleString("zh-CN")}
       </span>

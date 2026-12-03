@@ -16,7 +16,7 @@ export function LevelUpDialog({ open, level, xp, unlocked, onClose }: LevelUpDia
     <Dialog open={open} onClose={onClose} title="等级提升" description="你的人生角色成长到了新的等级。" className="max-w-sm">
       <div className="space-y-5">
         <div className="flex flex-col items-center gap-2 py-2 text-center">
-          <span className="flex h-16 w-16 animate-badge-glow items-center justify-center rounded-card border border-gold/40 bg-gold/10 text-gold">
+          <span className="flex h-16 w-16 animate-badge-glow items-center justify-center rounded-card border border-line bg-surface-2 text-text">
             <Sparkles className="h-8 w-8" />
           </span>
           <p className="text-2xl font-bold text-text">

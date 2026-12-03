@@ -254,7 +254,7 @@ export function ShopBoard() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-text">{redeemTarget.name}</p>
-                <p className="num mt-0.5 inline-flex items-center gap-1 text-gold"><Coins className="h-3.5 w-3.5" /> {redeemTarget.goldPrice} GOLD</p>
+                <p className="num mt-0.5 inline-flex items-center gap-1 text-text"><Coins className="h-3.5 w-3.5" /> {redeemTarget.goldPrice} GOLD</p>
               </div>
             </div>
             <p className="text-xs text-muted">当前余额 {goldBalance} GOLD</p>
@@ -326,7 +326,7 @@ function ShopCard({ item, check, onOpen, onRedeem }: { item: ShopItemDTO; check:
       <div className="space-y-1.5 p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-sm font-semibold text-text">{item.name}</p>
-          <span className="num inline-flex items-center gap-1 text-gold"><Coins className="h-3.5 w-3.5" />{item.goldPrice}</span>
+          <span className="num inline-flex items-center gap-1 text-text"><Coins className="h-3.5 w-3.5" />{item.goldPrice}</span>
         </div>
         {cond && (
           <p className="inline-flex items-center gap-1 text-[11px] text-muted"><Lock className="h-3 w-3" /> {cond}</p>
@@ -378,7 +378,7 @@ function ShopDetail({ item, check }: { item: ShopItemDTO; check: { ok: boolean; 
           {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" /> : <ImageIcon className="h-8 w-8 text-muted" />}
         </div>
         <div>
-          <p className="num inline-flex items-center gap-1 text-gold"><Coins className="h-4 w-4" /> {item.goldPrice} GOLD</p>
+          <p className="num inline-flex items-center gap-1 text-text"><Coins className="h-4 w-4" /> {item.goldPrice} GOLD</p>
           <p className="mt-1 text-xs text-muted">
             {item.redeemLimit == null ? "不限次数" : `上限 ${item.redeemLimit} 次`} · 已兑 {item.redeemedCount}
           </p>

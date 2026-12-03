@@ -43,7 +43,7 @@ export function AppShell({ title, children }: AppShellProps) {
       {/* 桌面固定侧栏 */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden border-r border-line bg-surface lg:block",
+          "fixed inset-y-0 left-0 z-30 hidden border-r border-line glass-bar lg:block",
           collapsed ? "w-16" : "w-64",
         )}
       >
@@ -54,7 +54,7 @@ export function AppShell({ title, children }: AppShellProps) {
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} aria-hidden />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-surface">
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line glass-bar">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
@@ -71,11 +71,11 @@ export function AppShell({ title, children }: AppShellProps) {
       {/* 主区域 */}
       <div className={cn("flex min-h-screen flex-col", collapsed ? "lg:pl-16" : "lg:pl-64")}>
         {offline && (
-          <div className="flex items-center justify-center gap-1.5 border-b border-line bg-primary/10 px-4 py-1.5 text-xs text-primary">
+          <div className="flex items-center justify-center gap-1.5 border-b border-line bg-surface-2 px-4 py-1.5 text-xs text-muted">
             <WifiOff className="h-3.5 w-3.5" /> 当前离线：数据仅保存在本机，AI 等联网功能暂不可用。
           </div>
         )}
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-bg/85 px-4 py-3 backdrop-blur lg:px-6">
+        <header className="glass-bar sticky top-0 z-20 flex items-center gap-3 border-b border-line px-4 py-3 lg:px-6">
           <button
             className="rounded-button p-2 text-muted hover:bg-surface-2 lg:hidden"
             onClick={() => setDrawerOpen(true)}
@@ -102,7 +102,7 @@ export function AppShell({ title, children }: AppShellProps) {
         </div>
 
         {/* 移动端底部导航 */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden">
+        <nav className="glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-line lg:hidden">
           <div className="mx-auto flex max-w-app items-center justify-around px-2">
             {MOBILE_NAV.map((item) => {
               const active = navItemForHash(item.hash)?.label === title;

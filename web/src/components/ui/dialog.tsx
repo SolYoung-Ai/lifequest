@@ -36,7 +36,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative w-full max-w-md rounded-card border border-line bg-surface",
+          "relative w-full max-w-md glass-card shadow-pop",
           className,
         )}
       >

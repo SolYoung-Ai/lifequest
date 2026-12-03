@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 type Tone = "primary" | "muted" | "outline" | "up" | "down";
 
 const toneStyles: Record<Tone, string> = {
-  primary: "bg-primary/15 text-primary",
+  primary: "bg-primary/10 text-primary",
   muted: "bg-surface-2 text-muted",
   outline: "border border-line text-muted bg-transparent",
-  up: "bg-up/15 text-up",
-  down: "bg-down/15 text-down",
+  up: "bg-surface-2 text-text",
+  down: "bg-surface-2 text-muted",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

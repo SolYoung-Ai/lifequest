@@ -178,7 +178,7 @@ export function AiBoard() {
               ))}
               {pending && <div className="flex justify-start"><div className="rounded-card bg-surface-2 px-4 py-2.5 text-sm text-muted">思考中…</div></div>}
               {error && (
-                <div className="flex items-start gap-2 rounded-button border border-down/30 bg-down/10 px-3 py-2 text-xs text-down">
+                <div className="flex items-start gap-2 rounded-button border border-line bg-surface-2 px-3 py-2 text-xs text-muted">
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5" /> {error}
                 </div>
               )}

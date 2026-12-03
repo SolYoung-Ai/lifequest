@@ -33,7 +33,7 @@ export function AvatarDisplay({ name, title, imageUrl, level, size = "md", class
         <span
           aria-hidden
           className={cn(
-            "flex items-center justify-center border border-primary/25 bg-sand/15 font-semibold text-primary",
+            "flex items-center justify-center border border-line bg-surface-2 font-semibold text-text",
             sizeStyles[size],
           )}
         >

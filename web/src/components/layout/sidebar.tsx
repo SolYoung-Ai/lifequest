@@ -32,7 +32,7 @@ function NavButton({
       className={cn(
         "flex items-center gap-3 rounded-button px-3 py-2 text-sm transition-colors ease-cozy",
         collapsed && "justify-center px-2",
-        active ? "bg-primary/15 text-primary" : "text-muted hover:bg-surface-2 hover:text-text",
+        active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2 hover:text-text",
       )}
     >
       <item.icon className="h-4 w-4 shrink-0" />
@@ -57,7 +57,7 @@ export function Sidebar({ activePath, collapsed, onToggle, onNavigate }: Sidebar
         }}
         className={cn("mb-3 flex items-center gap-2.5 rounded-button px-2 py-1.5", collapsed && "justify-center px-0")}
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-primary/15 text-primary">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-surface-2 text-text">
           <Gamepad2 className="h-5 w-5" />
         </span>
         {!collapsed && (
