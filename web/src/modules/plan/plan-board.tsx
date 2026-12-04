@@ -10,7 +10,7 @@ import {
   type GoalBoardDTO,
 } from "@/lib/plan/domain";
 import { getGoalBoard, removeGoal } from "@/storage/services";
-import { Button, Badge, EmptyState, Progress, Card, CardBody } from "@/components/ui";
+import { Button, Badge, EmptyState, Progress, Card, CardBody, LoadError } from "@/components/ui";
 import { GoalFormDialog } from "./goal-form-dialog";
 import { fmtDate } from "@/lib/format";
 
@@ -20,9 +20,15 @@ export function PlanBoard() {
   const [editing, setEditing] = useState<GoalDTO | null>(null);
   const [parent, setParent] = useState<GoalDTO | null>(null);
   const [deleting, setDeleting] = useState<GoalDTO | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   async function reload() {
-    setBoard(await getGoalBoard());
+    try {
+      setBoard(await getGoalBoard());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -48,6 +54,7 @@ export function PlanBoard() {
     await reload();
   }
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   return (

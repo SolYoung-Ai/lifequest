@@ -9,7 +9,7 @@ import {
   type GuideCategory,
 } from "@/lib/guides/domain";
 import { getGuideBoard, removeGuide } from "@/storage/services";
-import { Button, Badge, EmptyState, Card, CardBody, Input } from "@/components/ui";
+import { Button, Badge, EmptyState, Card, CardBody, Input, LoadError } from "@/components/ui";
 import { GuideFormDialog } from "./guide-form-dialog";
 import { fmtDate } from "@/lib/format";
 
@@ -20,9 +20,15 @@ export function GuidesBoard() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<GuideDTO | null>(null);
   const [deleting, setDeleting] = useState<GuideDTO | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   async function reload() {
-    setBoard(await getGuideBoard());
+    try {
+      setBoard(await getGuideBoard());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -40,6 +46,7 @@ export function GuidesBoard() {
     });
   }, [board, query, category]);
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   return (

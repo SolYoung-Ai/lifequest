@@ -79,10 +79,11 @@ import { REGIONS, skillCategoryMatches, type RegionDTO } from "@/lib/world/domai
 import { EVENT_TYPE_MAP, rewardIsValid, dayKey, isWeekend } from "@/lib/events/domain";
 import { FEATURE_MAP, parseDraftPayload, draftPayloadValid } from "@/lib/ai/draft";
 import { generateDraft, type AnswerMap, type OnboardingDraft } from "@/lib/onboarding";
+import { genId } from "@/lib/id";
 
 /** 生成本地记录主键。 */
 function uid(): string {
-  return crypto.randomUUID();
+  return genId();
 }
 
 function now(): string {

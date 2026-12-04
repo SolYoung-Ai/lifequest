@@ -8,3 +8,4 @@ export type { InputProps } from "./input";
 export { EmptyState } from "./empty-state";
 export { Progress } from "./progress";
 export { Dialog } from "./dialog";
+export { LoadError } from "./load-error";

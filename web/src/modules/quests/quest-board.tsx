@@ -51,8 +51,12 @@ export function QuestBoard() {
   const { reward } = useGameFeedback();
 
   async function reload() {
-    const rows = await listQuests();
-    setQuests(rows.map(recordToQuestDto));
+    try {
+      const rows = await listQuests();
+      setQuests(rows.map(recordToQuestDto));
+    } catch {
+      setQuests([]);
+    }
   }
 
   useEffect(() => {

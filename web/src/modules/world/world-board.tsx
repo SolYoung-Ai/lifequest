@@ -41,10 +41,15 @@ export function WorldBoard() {
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [board, evts] = await Promise.all([getWorldBoard(), ensureDailyEvents()]);
-    setRegions(board.regions);
-    setUnlockedCount(board.unlockedCount);
-    setEvents(evts);
+    try {
+      const [board, evts] = await Promise.all([getWorldBoard(), ensureDailyEvents()]);
+      setRegions(board.regions);
+      setUnlockedCount(board.unlockedCount);
+      setEvents(evts);
+    } catch {
+      setRegions([]);
+      setEvents([]);
+    }
   }, []);
 
   useEffect(() => {

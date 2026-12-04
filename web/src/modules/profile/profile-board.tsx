@@ -8,7 +8,7 @@ import {
   listInventory,
 } from "@/storage/services";
 import { levelFromXp } from "@/lib/xp";
-import { Button, Input, Card, CardBody, Badge, Progress } from "@/components/ui";
+import { Button, Input, Card, CardBody, Badge, Progress, LoadError } from "@/components/ui";
 import { AvatarDisplay, EquipmentCard, EmptyGameState } from "@/components/game";
 import type { ProfileRecord, InventoryItemRecord } from "@/storage/db";
 import {
@@ -105,34 +105,41 @@ export function ProfileBoard() {
   const [lookSaved, setLookSaved] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
+  const [loadError, setLoadError] = useState(false);
+
   async function reload() {
-    const [p, statBoard, items] = await Promise.all([
-      getProfile(),
-      getStatBoard(),
-      listInventory(),
-    ]);
-    setProfile(p);
-    setStats(statBoard);
-    setInventory(items);
-    setDisplayName(p.displayName);
-    setPersonaTitle(p.personaTitle ?? "");
-    setValues((p.values ?? []).join(", "));
-    setBio(p.bio ?? "");
-    setAge(p.age == null ? "" : String(p.age));
-    setGender(p.gender);
-    setLocation(p.location ?? "");
-    setOccupation(p.occupation ?? "");
-    setLifeVision(p.lifeVision ?? "");
-    setInterests((p.interests ?? []).join(", "));
-    setLook({
-      hairStyle: p.hairStyle,
-      hairColor: p.hairColor,
-      outfit: p.outfit,
-      accessory: p.accessory,
-      background: p.background,
-      avatarImageUrl: p.avatarImageUrl,
-      avatarKey: p.avatarKey,
-    });
+    try {
+      const [p, statBoard, items] = await Promise.all([
+        getProfile(),
+        getStatBoard(),
+        listInventory(),
+      ]);
+      setProfile(p);
+      setStats(statBoard);
+      setInventory(items);
+      setDisplayName(p.displayName);
+      setPersonaTitle(p.personaTitle ?? "");
+      setValues((p.values ?? []).join(", "));
+      setBio(p.bio ?? "");
+      setAge(p.age == null ? "" : String(p.age));
+      setGender(p.gender);
+      setLocation(p.location ?? "");
+      setOccupation(p.occupation ?? "");
+      setLifeVision(p.lifeVision ?? "");
+      setInterests((p.interests ?? []).join(", "));
+      setLook({
+        hairStyle: p.hairStyle,
+        hairColor: p.hairColor,
+        outfit: p.outfit,
+        accessory: p.accessory,
+        background: p.background,
+        avatarImageUrl: p.avatarImageUrl,
+        avatarKey: p.avatarKey,
+      });
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -144,6 +151,7 @@ export function ProfileBoard() {
     [inventory],
   );
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!profile) return null;
 
   const level = levelFromXp(profile.personaXp);
@@ -163,8 +171,12 @@ export function ProfileBoard() {
       return;
     }
     const ageTrim = age.trim();
-    if (ageTrim !== "" && (Number.isNaN(Number(ageTrim)) || Number(ageTrim) < 0 || Number(ageTrim) > 120)) {
-      setInfoError("年龄需为 0–120 之间的数字，或留空。");
+    const ageNum = ageTrim === "" ? null : Number(ageTrim);
+    if (
+      ageNum !== null &&
+      (Number.isNaN(ageNum) || !Number.isInteger(ageNum) || ageNum < 0 || ageNum > 120)
+    ) {
+      setInfoError("年龄需为 0–120 之间的整数，或留空。");
       return;
     }
     setInfoError(null);

@@ -27,7 +27,7 @@ import {
   createCustomAchievement,
   toggleFavoriteAchievement,
 } from "@/storage/services";
-import { Button, Badge, EmptyState, Card, CardBody, Dialog, Input } from "@/components/ui";
+import { Button, Badge, EmptyState, Card, CardBody, Dialog, Input, LoadError } from "@/components/ui";
 
 const ICONS: Record<string, LucideIcon> = {
   sparkles: Sparkles,
@@ -59,9 +59,15 @@ export function AchievementsBoard() {
   const [isHidden, setIsHidden] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   async function reload() {
-    setBoard(await getAchievementBoard());
+    try {
+      setBoard(await getAchievementBoard());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -109,6 +115,7 @@ export function AchievementsBoard() {
     await reload();
   }
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   return (

@@ -36,6 +36,8 @@ const emptyForm: QuestFormInput = {
 
 export function QuestFormDialog({ open, onClose, editing, onSaved }: QuestFormDialogProps) {
   const [form, setForm] = useState<QuestFormInput>(emptyForm);
+  const [priorityRaw, setPriorityRaw] = useState("3");
+  const [xpRaw, setXpRaw] = useState("10");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -57,8 +59,12 @@ export function QuestFormDialog({ open, onClose, editing, onSaved }: QuestFormDi
         skillId: editing.skillId,
         evidence: editing.evidence ?? "",
       });
+      setPriorityRaw(String(editing.priority));
+      setXpRaw(String(editing.xpReward));
     } else {
       setForm(emptyForm);
+      setPriorityRaw("3");
+      setXpRaw("10");
     }
   }, [open, editing]);
 
@@ -75,23 +81,26 @@ export function QuestFormDialog({ open, onClose, editing, onSaved }: QuestFormDi
       setError("任务名称不能超过 80 字。");
       return;
     }
-    const priority = Number(form.priority);
+    const pTrim = priorityRaw.trim();
+    const priority = pTrim === "" ? NaN : Number(pTrim);
     if (!Number.isInteger(priority) || priority < 1 || priority > 5) {
-      setError("优先级需在 1–5 之间。");
+      setError("优先级需在 1–5 之间的整数。");
       return;
     }
-    const xp = Number(form.xpReward);
+    const xTrim = xpRaw.trim();
+    const xp = xTrim === "" ? 0 : Number(xTrim);
     if (!Number.isInteger(xp) || xp < 0 || xp > 1000) {
-      setError("奖励经验需为 0–1000 的整数。");
+      setError("奖励经验需为 0–1000 的整数，留空视为 0。");
       return;
     }
+    const payload: QuestFormInput = { ...form, priority, xpReward: xp };
 
     setPending(true);
     try {
       if (editing) {
-        await updateQuest(editing.id, form);
+        await updateQuest(editing.id, payload);
       } else {
-        await createQuest(form);
+        await createQuest(payload);
       }
       onSaved();
     } catch (err) {
@@ -177,8 +186,8 @@ export function QuestFormDialog({ open, onClose, editing, onSaved }: QuestFormDi
               type="number"
               min={1}
               max={5}
-              value={form.priority}
-              onChange={(e) => set("priority", Number(e.target.value))}
+              value={priorityRaw}
+              onChange={(e) => setPriorityRaw(e.target.value)}
             />
           </label>
           <label className="block">
@@ -187,8 +196,8 @@ export function QuestFormDialog({ open, onClose, editing, onSaved }: QuestFormDi
               type="number"
               min={0}
               max={1000}
-              value={form.xpReward}
-              onChange={(e) => set("xpReward", Number(e.target.value))}
+              value={xpRaw}
+              onChange={(e) => setXpRaw(e.target.value)}
             />
           </label>
           <div className="grid grid-cols-2 gap-3">

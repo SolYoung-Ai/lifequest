@@ -57,8 +57,13 @@ export function InventoryBoard() {
   const [deleting, setDeleting] = useState<{ kind: Tab; id: string; title: string } | null>(null);
 
   async function reload() {
-    setItems(await listInventory());
-    setSubs(await listSubscriptions());
+    try {
+      setItems(await listInventory());
+      setSubs(await listSubscriptions());
+    } catch {
+      setItems([]);
+      setSubs([]);
+    }
   }
 
   useEffect(() => {

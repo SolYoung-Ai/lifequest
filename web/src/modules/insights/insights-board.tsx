@@ -2,17 +2,32 @@ import { useEffect, useState } from "react";
 import { Lightbulb, Target, GitBranch, ListChecks, Archive, Trophy, CalendarRange } from "lucide-react";
 import { getInsightsBoard, getYearlyReview } from "@/storage/services";
 import type { InsightsBoardDTO, YearReviewDTO } from "@/lib/insights/domain";
-import { Card, CardBody, Badge, EmptyState, Progress } from "@/components/ui";
+import { Card, CardBody, Badge, EmptyState, Progress, LoadError } from "@/components/ui";
 
 export function InsightsBoard() {
   const [board, setBoard] = useState<InsightsBoardDTO | null>(null);
   const [review, setReview] = useState<YearReviewDTO | null>(null);
+  const [loadError, setLoadError] = useState(false);
+
+  async function reload() {
+    try {
+      const [b, r] = await Promise.all([
+        getInsightsBoard(),
+        getYearlyReview(new Date().getFullYear()),
+      ]);
+      setBoard(b);
+      setReview(r);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
+  }
 
   useEffect(() => {
-    void getInsightsBoard().then(setBoard);
-    void getYearlyReview(new Date().getFullYear()).then(setReview);
+    void reload();
   }, []);
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   const { stats, xpTrend, skillGrowth, goalBreakdown, monthlyReview, yearlyReview, hasAnyData } = board;

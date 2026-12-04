@@ -38,10 +38,16 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void getOnboardingProgress().then((p) => {
-      if (cancelled) return;
-      setGate(p.completed ? "done" : "open");
-    });
+    void getOnboardingProgress()
+      .then((p) => {
+        if (cancelled) return;
+        setGate(p.completed ? "done" : "open");
+      })
+      .catch(() => {
+        // 本地存储不可用（隐私模式 / 配额异常等）时放行主界面，避免永久卡在加载屏。
+        if (cancelled) return;
+        setGate("done");
+      });
     return () => {
       cancelled = true;
     };

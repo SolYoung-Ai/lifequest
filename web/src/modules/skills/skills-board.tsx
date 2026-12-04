@@ -8,7 +8,7 @@ import {
   type SkillBoardDTO,
 } from "@/lib/skills/domain";
 import { getSkillBoard, removeSkill } from "@/storage/services";
-import { Button, Badge, EmptyState, Card, CardBody } from "@/components/ui";
+import { Button, Badge, EmptyState, Card, CardBody, LoadError } from "@/components/ui";
 import { SkillFormDialog } from "./skill-form-dialog";
 
 export function SkillsBoard() {
@@ -16,9 +16,16 @@ export function SkillsBoard() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<SkillDTO | null>(null);
   const [deleting, setDeleting] = useState<SkillDTO | null>(null);
+  const [parentSkill, setParentSkill] = useState<SkillDTO | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   async function reload() {
-    setBoard(await getSkillBoard());
+    try {
+      setBoard(await getSkillBoard());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -30,8 +37,6 @@ export function SkillsBoard() {
     setParentSkill(parent);
     setFormOpen(true);
   }
-
-  const [parentSkill, setParentSkill] = useState<SkillDTO | null>(null);
 
   function openEdit(skill: SkillDTO) {
     setEditing(skill);
@@ -46,6 +51,7 @@ export function SkillsBoard() {
     await reload();
   }
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   return (

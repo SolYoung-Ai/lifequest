@@ -31,6 +31,7 @@ import {
   type ShopBoardDTO,
 } from "@/storage/services";
 import { fmtDateTime } from "@/lib/format";
+import { genId } from "@/lib/id";
 import { ShopItemDialog } from "./shop-item-dialog";
 
 type Tab = "market" | "wishes" | "history";
@@ -51,7 +52,11 @@ export function ShopBoard() {
   const [pending, setPending] = useState(false);
 
   async function reload() {
-    setBoard(await getShopBoard());
+    try {
+      setBoard(await getShopBoard());
+    } catch {
+      setBoard(null);
+    }
   }
 
   useEffect(() => {
@@ -88,7 +93,7 @@ export function ShopBoard() {
     setPending(true);
     setRedeemError(null);
     try {
-      const key = `redeem:${redeemTarget.id}:${crypto.randomUUID()}`;
+      const key = `redeem:${redeemTarget.id}:${genId()}`;
       const result = await redeemShopItem(redeemTarget.id, key);
       if (!result.ok) {
         setRedeemError(REDEEM_ERROR_LABEL[(result.error as RedeemErrorCode) ?? "ITEM_NOT_FOUND"]);

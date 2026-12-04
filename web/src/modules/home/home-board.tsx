@@ -42,7 +42,7 @@ import {
   EmptyGameState,
   type GameFeedItem,
 } from "@/components/game";
-import { Card, CardBody, Badge, Progress } from "@/components/ui";
+import { Card, CardBody, Badge, Progress, LoadError } from "@/components/ui";
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -59,23 +59,34 @@ export function HomeBoard() {
   const [achievements, setAchievements] = useState<AchievementDTO[]>([]);
   const [events, setEvents] = useState<ArchiveEventDTO[]>([]);
   const [journeyDates, setJourneyDates] = useState<string[]>([]);
+  const [loadError, setLoadError] = useState(false);
+
+  async function reload() {
+    try {
+      const [home, goalBoard, skillBoard, achievementBoard, archiveBoard, journeyEntries] =
+        await Promise.all([
+          getHomeBoard(),
+          getGoalBoard(),
+          getSkillBoard(),
+          getAchievementBoard(),
+          getArchiveBoard(),
+          listJourneyEntries(),
+        ]);
+      setBoard(home);
+      setGoals(goalBoard.goals);
+      setSkills(skillBoard.skills);
+      setAchievements(achievementBoard.achievements);
+      setEvents(archiveBoard.events);
+      setJourneyDates(journeyEntries.map((e) => e.entryDate));
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
+  }
 
   useEffect(() => {
-    let cancelled = false;
-    void Promise.all([getHomeBoard(), getGoalBoard(), getSkillBoard(), getAchievementBoard(), getArchiveBoard(), listJourneyEntries()]).then(
-      ([home, goalBoard, skillBoard, achievementBoard, archiveBoard, journeyEntries]) => {
-        if (cancelled) return;
-        setBoard(home);
-        setGoals(goalBoard.goals);
-        setSkills(skillBoard.skills);
-        setAchievements(achievementBoard.achievements);
-        setEvents(archiveBoard.events);
-        setJourneyDates(journeyEntries.map((e) => e.entryDate));
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeGoals = useMemo(() => goals.filter((g) => g.status === "active").slice(0, 4), [goals]);
@@ -122,6 +133,7 @@ export function HomeBoard() {
     return [...txItems, ...eventItems].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, 8);
   }, [board, events]);
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   const { profile, activeQuests, stats } = board;

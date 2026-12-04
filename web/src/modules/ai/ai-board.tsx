@@ -12,7 +12,7 @@ import {
 import { chatCompletion, isAiConfigured, type AiMessage } from "@/lib/ai/client";
 import { DRAFT_FEATURES, FEATURE_MAP } from "@/lib/ai/draft";
 import type { AiDraftRecord, AiDraftFeature } from "@/storage/db";
-import { Button, Card, CardBody, EmptyState, Input, Badge } from "@/components/ui";
+import { Button, Card, CardBody, EmptyState, Input, Badge, LoadError } from "@/components/ui";
 import { navigate } from "@/lib/router";
 
 interface ChatLine {
@@ -27,16 +27,31 @@ export function AiBoard() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<AiDraftRecord[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   const refreshDrafts = useCallback(async () => {
-    setDrafts(await listAiDrafts());
+    try {
+      setDrafts(await listAiDrafts());
+    } catch {
+      setDrafts([]);
+    }
   }, []);
 
-  useEffect(() => {
-    void getSettings().then(setSettings);
+  const reload = useCallback(async () => {
+    try {
+      setSettings(await getSettings());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
     void refreshDrafts();
   }, [refreshDrafts]);
 
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!settings) return null;
 
   const configured = isAiConfigured(settings);

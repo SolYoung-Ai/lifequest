@@ -87,13 +87,22 @@ export function WalletBoard() {
   const [deleting, setDeleting] = useState<DeletingState | null>(null);
 
   async function reload() {
-    const board = await getWalletBoard();
-    setAccounts(board.accounts);
-    setTransactions(board.transactions);
-    setAssets(board.assets);
-    setLiabilities(board.liabilities);
-    setSummary(board.summary);
-    setMonthly(board.monthly);
+    try {
+      const board = await getWalletBoard();
+      setAccounts(board.accounts);
+      setTransactions(board.transactions);
+      setAssets(board.assets);
+      setLiabilities(board.liabilities);
+      setSummary(board.summary);
+      setMonthly(board.monthly);
+    } catch {
+      setAccounts([]);
+      setTransactions([]);
+      setAssets([]);
+      setLiabilities([]);
+      setSummary([]);
+      setMonthly({});
+    }
   }
 
   useEffect(() => {

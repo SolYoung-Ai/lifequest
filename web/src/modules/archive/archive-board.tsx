@@ -8,7 +8,7 @@ import {
   type EventType,
 } from "@/lib/archive/domain";
 import { getArchiveBoard, removeEvent } from "@/storage/services";
-import { Button, Badge, EmptyState, Card, CardBody, Dialog } from "@/components/ui";
+import { Button, Badge, EmptyState, Card, CardBody, Dialog, LoadError } from "@/components/ui";
 import { EventFormDialog } from "./event-form-dialog";
 import { fmtDate } from "@/lib/format";
 
@@ -18,9 +18,15 @@ export function ArchiveBoard() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ArchiveEventDTO | null>(null);
   const [deleting, setDeleting] = useState<ArchiveEventDTO | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   async function reload() {
-    setBoard(await getArchiveBoard());
+    try {
+      setBoard(await getArchiveBoard());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }
 
   useEffect(() => {
@@ -32,6 +38,7 @@ export function ArchiveBoard() {
     return filter === "all" ? board.events : board.events.filter((e) => e.entryType === filter);
   }, [board, filter]);
 
+  if (loadError) return <LoadError onRetry={reload} />;
   if (!board) return null;
 
   return (

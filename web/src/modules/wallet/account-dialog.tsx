@@ -28,6 +28,7 @@ const emptyForm: AccountFormInput = {
 
 export function AccountDialog({ open, onClose, editing, onSaved }: AccountDialogProps) {
   const [form, setForm] = useState<AccountFormInput>(emptyForm);
+  const [balanceRaw, setBalanceRaw] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -35,16 +36,19 @@ export function AccountDialog({ open, onClose, editing, onSaved }: AccountDialog
     if (!open) return;
     setError(null);
     if (editing) {
+      const balance = editing.openingBalance ?? editing.balance;
       setForm({
         name: editing.name,
         type: editing.type,
         currency: editing.currency,
-        openingBalance: editing.openingBalance ?? editing.balance,
+        openingBalance: balance,
         institution: editing.institution ?? "",
         note: editing.note ?? "",
       });
+      setBalanceRaw(balance === 0 ? "" : String(balance));
     } else {
       setForm(emptyForm);
+      setBalanceRaw("");
     }
   }, [open, editing]);
 
@@ -57,14 +61,17 @@ export function AccountDialog({ open, onClose, editing, onSaved }: AccountDialog
       setError("账户名称不能为空。");
       return;
     }
-    if (Number.isNaN(Number(form.openingBalance))) {
-      setError("期初余额需为数字。");
+    const trimmed = balanceRaw.trim();
+    const balance = trimmed === "" ? 0 : Number(trimmed);
+    if (Number.isNaN(balance) || balance < 0) {
+      setError("期初余额需为不小于 0 的数字，留空视为 0。");
       return;
     }
+    const payload: AccountFormInput = { ...form, openingBalance: balance };
     setPending(true);
     try {
-      if (editing) await updateAccount(editing.id, form);
-      else await createAccount(form);
+      if (editing) await updateAccount(editing.id, payload);
+      else await createAccount(payload);
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "保存失败，请稍后重试。");
@@ -126,8 +133,8 @@ export function AccountDialog({ open, onClose, editing, onSaved }: AccountDialog
             type="number"
             step="0.01"
             min={0}
-            value={form.openingBalance}
-            onChange={(e) => set("openingBalance", Number(e.target.value))}
+            value={balanceRaw}
+            onChange={(e) => setBalanceRaw(e.target.value)}
           />
           <Input
             label="机构 / 渠道（可选）"

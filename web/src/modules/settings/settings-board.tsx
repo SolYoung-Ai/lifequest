@@ -12,7 +12,11 @@ export function SettingsBoard() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void getSettings().then(setSettings);
+    void getSettings()
+      .then(setSettings)
+      .catch(() => {
+        // 读取失败时保留默认配置，避免未捕获异常。
+      });
   }, []);
 
   function set<K extends keyof AppSettings>(key: K, value: string) {

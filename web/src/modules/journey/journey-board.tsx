@@ -54,16 +54,24 @@ export function JourneyBoard() {
   const [saved, setSaved] = useState(false);
 
   async function reload() {
-    const [list, yearReview] = await Promise.all([
-      listJourneyEntries(),
-      getJourneyYearReview(new Date().getFullYear()),
-    ]);
-    setEntries(list);
-    setReview(yearReview);
+    try {
+      const [list, yearReview] = await Promise.all([
+        listJourneyEntries(),
+        getJourneyYearReview(new Date().getFullYear()),
+      ]);
+      setEntries(list);
+      setReview(yearReview);
+    } catch {
+      setEntries([]);
+    }
   }
 
   async function reloadSummary(date: string) {
-    setSummary(await getJourneyDaySummary(date));
+    try {
+      setSummary(await getJourneyDaySummary(date));
+    } catch {
+      setSummary(null);
+    }
   }
 
   useEffect(() => {
