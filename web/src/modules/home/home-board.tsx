@@ -148,9 +148,13 @@ export function HomeBoard() {
                 <h2 className="text-2xl font-bold tracking-tight text-text">{profile.displayName}</h2>
                 {profile.personaTitle && <Badge tone="primary">{profile.personaTitle}</Badge>}
               </div>
-              {(profile.location || profile.occupation) && (
+              {[profile.location, profile.occupation, profile.age != null ? `${profile.age} 岁` : null]
+                .filter(Boolean)
+                .length > 0 && (
                 <p className="mt-1 text-xs text-muted">
-                  {[profile.location, profile.occupation].filter(Boolean).join(" · ")}
+                  {[profile.location, profile.occupation, profile.age != null ? `${profile.age} 岁` : null]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               )}
             </div>

@@ -33,6 +33,16 @@ const BEHAVIOR_KEYS: BehaviorKey[] = [
   "drive",
 ];
 
+const GENDER_OPTIONS: { key: string; label: string }[] = [
+  { key: "female", label: "女" },
+  { key: "male", label: "男" },
+  { key: "other", label: "其他" },
+  { key: "undisclosed", label: "不愿透露" },
+];
+const GENDER_LABEL: Record<string, string> = Object.fromEntries(
+  GENDER_OPTIONS.map((o) => [o.key, o.label]),
+);
+
 function OptionChips({
   options,
   value,
@@ -73,6 +83,12 @@ export function ProfileBoard() {
   const [personaTitle, setPersonaTitle] = useState("");
   const [values, setValues] = useState("");
   const [bio, setBio] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState<string | null>(null);
+  const [location, setLocation] = useState("");
+  const [occupation, setOccupation] = useState("");
+  const [lifeVision, setLifeVision] = useState("");
+  const [interests, setInterests] = useState("");
   const [infoError, setInfoError] = useState<string | null>(null);
   const [infoSaved, setInfoSaved] = useState(false);
 
@@ -102,6 +118,12 @@ export function ProfileBoard() {
     setPersonaTitle(p.personaTitle ?? "");
     setValues((p.values ?? []).join(", "));
     setBio(p.bio ?? "");
+    setAge(p.age == null ? "" : String(p.age));
+    setGender(p.gender);
+    setLocation(p.location ?? "");
+    setOccupation(p.occupation ?? "");
+    setLifeVision(p.lifeVision ?? "");
+    setInterests((p.interests ?? []).join(", "));
     setLook({
       hairStyle: p.hairStyle,
       hairColor: p.hairColor,
@@ -128,15 +150,38 @@ export function ProfileBoard() {
   const progress = (profile.personaXp % 100) / 100;
   const traits = profile.traits as BehaviorReport | null;
   const lookTags = describeLook(look);
+  const identityMeta = [
+    profile.age != null ? `${profile.age} 岁` : null,
+    profile.gender ? GENDER_LABEL[profile.gender] ?? null : null,
+    profile.location,
+    profile.occupation,
+  ].filter(Boolean) as string[];
 
   async function handleSaveInfo() {
     if (!displayName.trim()) {
       setInfoError("昵称不能为空。");
       return;
     }
+    const ageTrim = age.trim();
+    if (ageTrim !== "" && (Number.isNaN(Number(ageTrim)) || Number(ageTrim) < 0 || Number(ageTrim) > 120)) {
+      setInfoError("年龄需为 0–120 之间的数字，或留空。");
+      return;
+    }
     setInfoError(null);
     const valueList = values.split(/[,，]/).map((v) => v.trim()).filter(Boolean);
-    await updateProfile({ displayName, personaTitle, values: valueList, bio });
+    const interestList = interests.split(/[,，]/).map((v) => v.trim()).filter(Boolean);
+    await updateProfile({
+      displayName,
+      personaTitle,
+      values: valueList,
+      bio,
+      age: ageTrim === "" ? null : Number(ageTrim),
+      gender,
+      location,
+      occupation,
+      lifeVision,
+      interests: interestList,
+    });
     setInfoSaved(true);
     await reload();
     setTimeout(() => setInfoSaved(false), 2000);
@@ -195,6 +240,9 @@ export function ProfileBoard() {
               <p className="mt-0.5 text-xs text-muted">
                 Lv.{level} · <span className="num">{profile.personaXp}</span> XP
               </p>
+              {identityMeta.length > 0 && (
+                <p className="mt-0.5 text-xs text-muted">{identityMeta.join(" · ")}</p>
+              )}
               {lookTags.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {lookTags.map((t) => (
@@ -323,9 +371,20 @@ export function ProfileBoard() {
       {/* 基础信息编辑 */}
       <Card>
         <CardBody className="space-y-4">
-          <Input label="昵称" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-          <Input label="称号" value={personaTitle} onChange={(e) => setPersonaTitle(e.target.value)} placeholder="例如：野心互联工作室" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input label="昵称" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="希望系统怎么称呼你" />
+            <Input label="称号" value={personaTitle} onChange={(e) => setPersonaTitle(e.target.value)} placeholder="例如：野心互联工作室" />
+            <Input label="年龄" type="number" min={0} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="选填" />
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-muted">性别（选填）</p>
+              <OptionChips options={GENDER_OPTIONS} value={gender} onChange={setGender} />
+            </div>
+            <Input label="所在城市" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="选填" />
+            <Input label="职业 / 岗位" value={occupation} onChange={(e) => setOccupation(e.target.value)} placeholder="选填" />
+          </div>
           <Input label="价值观（逗号分隔）" value={values} onChange={(e) => setValues(e.target.value)} placeholder="例如：自由, 成长, 专注" />
+          <Input label="兴趣方向（逗号分隔）" value={interests} onChange={(e) => setInterests(e.target.value)} placeholder="例如：创作, 健康, 科技" />
+          <Input label="一年后的愿景" value={lifeVision} onChange={(e) => setLifeVision(e.target.value)} placeholder="你想达成的状态" />
           <textarea
             className="w-full rounded-button border border-line bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             rows={4}

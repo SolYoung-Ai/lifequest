@@ -116,6 +116,7 @@ export async function getProfile(): Promise<ProfileRecord> {
       outfit: existing.outfit ?? null,
       accessory: existing.accessory ?? null,
       background: existing.background ?? null,
+      age: existing.age ?? null,
     };
   }
   const created: ProfileRecord = {
@@ -130,6 +131,7 @@ export async function getProfile(): Promise<ProfileRecord> {
     occupation: null,
     lifeVision: null,
     gender: null,
+    age: null,
     interests: null,
     traits: null,
     onboardingCompleted: false,
@@ -151,14 +153,32 @@ export async function updateProfile(input: {
   personaTitle: string | null;
   values: string[];
   bio: string | null;
+  age?: number | null;
+  gender?: string | null;
+  location?: string | null;
+  occupation?: string | null;
+  lifeVision?: string | null;
+  interests?: string[];
 }): Promise<ProfileRecord> {
   const profile = await getProfile();
+  const ageValue =
+    input.age === undefined
+      ? profile.age
+      : input.age === null || Number.isNaN(input.age)
+        ? null
+        : Math.max(0, Math.min(120, Math.round(input.age)));
   const next: ProfileRecord = {
     ...profile,
     displayName: input.displayName.trim() || "冒险者",
     personaTitle: input.personaTitle?.trim() || null,
     values: input.values,
     bio: input.bio?.trim() || null,
+    age: ageValue,
+    gender: input.gender !== undefined ? input.gender?.trim() || null : profile.gender,
+    location: input.location !== undefined ? input.location?.trim() || null : profile.location,
+    occupation: input.occupation !== undefined ? input.occupation?.trim() || null : profile.occupation,
+    lifeVision: input.lifeVision !== undefined ? input.lifeVision?.trim() || null : profile.lifeVision,
+    interests: input.interests !== undefined ? input.interests : profile.interests,
     updatedAt: now(),
   };
   await db.profiles.put(next);

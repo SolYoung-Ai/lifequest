@@ -67,16 +67,15 @@ export function Sidebar({ activePath, collapsed, onToggle, onNavigate }: Sidebar
         {!collapsed && (
           <span className="min-w-0">
             <span className="block text-base font-bold tracking-tight text-text">LifeX</span>
-            <span className="block text-[11px] text-muted">Life Simulation</span>
           </span>
         )}
       </button>
 
       {NAV_GROUPS.map((group) => (
-        <div key={group.en} className="mt-2 first:mt-0">
+        <div key={group.label} className="mt-2 first:mt-0">
           {!collapsed && (
-            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted/70">
-              {group.en}
+            <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-widest text-muted/70">
+              {group.label}
             </p>
           )}
           <div className="space-y-1">

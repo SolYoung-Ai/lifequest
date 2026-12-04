@@ -301,6 +301,7 @@ export interface ProfileRecord {
   occupation: string | null;
   lifeVision: string | null;
   gender: string | null;
+  age: number | null;
   interests: string[] | null;
   /** 行为画像（六维得分 + 规则总结），结构见 lib/onboarding/types.ts BehaviorReport */
   traits: unknown | null;
