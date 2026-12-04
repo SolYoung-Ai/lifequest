@@ -33,7 +33,7 @@ function NavButton({
       className={cn(
         "flex items-center gap-3 rounded-button px-3 py-2 text-sm transition-colors ease-cozy",
         collapsed && "justify-center px-2",
-        active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2 hover:text-text",
+        active ? "bg-surface-2 font-semibold text-primary" : "text-muted hover:bg-surface-2 hover:text-text",
       )}
     >
       <item.icon className="h-4 w-4 shrink-0" />
