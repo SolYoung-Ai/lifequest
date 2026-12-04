@@ -1,7 +1,8 @@
-import { Gamepad2, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { NAV_GROUPS, type NavItem } from "@/lib/navigation";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/lib/theme";
 
 interface SidebarProps {
   activePath: string;
@@ -47,6 +48,7 @@ function NavButton({
 }
 
 export function Sidebar({ activePath, collapsed, onToggle, onNavigate }: SidebarProps) {
+  const { theme } = useTheme();
   return (
     <nav className="flex h-full flex-col gap-1 overflow-y-auto p-3">
       <button
@@ -57,9 +59,11 @@ export function Sidebar({ activePath, collapsed, onToggle, onNavigate }: Sidebar
         }}
         className={cn("mb-3 flex items-center gap-2.5 rounded-button px-2 py-1.5", collapsed && "justify-center px-0")}
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-surface-2 text-text">
-          <Gamepad2 className="h-5 w-5" />
-        </span>
+        <img
+          src={theme === "dark" ? "/mark-inverse.svg" : "/mark.svg"}
+          alt="LifeX"
+          className="h-9 w-9 shrink-0 rounded-button"
+        />
         {!collapsed && (
           <span className="min-w-0">
             <span className="block text-base font-bold tracking-tight text-text">LifeX</span>
